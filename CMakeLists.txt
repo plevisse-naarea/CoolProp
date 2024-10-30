@@ -142,7 +142,7 @@ endif(DEFINED DARWIN_USE_LIBCPP)
 #######################################
 
 # Project name
-set(project_name "CoolProp")
+set(project_name "CoolProp_Proosis")
 set(app_name ${project_name})
 project(${project_name})
 

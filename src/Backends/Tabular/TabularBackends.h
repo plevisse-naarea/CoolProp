@@ -612,8 +612,8 @@ class SinglePhaseGriddedTableData
     virtual void set_limits() = 0;
 
     SinglePhaseGriddedTableData() {
-        Nx = 200;
-        Ny = 200;
+        Nx = 800;
+        Ny = 800;
         revision = 0;
         xkey = INVALID_PARAMETER;
         ykey = INVALID_PARAMETER;

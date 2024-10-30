@@ -73,6 +73,12 @@ inline void __assert(const char* error) {
         double    update_PS(double val_1, double val_2);
         double    update_HS(double val_1, double val_2);
         double    update_HT(double val_1, double val_2);
+        double    update_HQ(double val_1, double val_2);
+        double    update_PQ(double val_1, double val_2);
+        double    update_QT(double val_1, double val_2);
+        double    update_DT(double val_1, double val_2);
+        double    update_DP(double val_1, double val_2);
+        double    update_DH(double val_1, double val_2);
 
         double  T();
         double  h();
@@ -87,6 +93,13 @@ inline void __assert(const char* error) {
         double  T_crit();
         double  P_crit();
         double  Tmin();
+		    double molar_mass();
+		    double isentropic_expansion_coefficient();
+		    double cpmolar();
+		    double cvmolar();
+		    double compressibility_factor();
+		    double fundamental_derivative_of_gas_dynamics();
+
       };
 #ifdef __cplusplus
 #else

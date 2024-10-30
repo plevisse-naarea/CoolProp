@@ -81,6 +81,57 @@ using namespace CoolProp;
                 return _HUGE;
                };
 
+        double  CP_Proosis::update_HQ(double val_1, double val_2) {
+                try {
+                        fluid_ptr->update(HmassQ_INPUTS, val_1, val_2);
+                        return 1; }
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");}
+                return _HUGE;
+               };
+
+        double  CP_Proosis::update_PQ(double val_1, double val_2) {
+                try {
+                        fluid_ptr->update(PQ_INPUTS, val_1, val_2);
+                        return 1; }
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");}
+                return _HUGE;
+               };
+        double  CP_Proosis::update_QT(double val_1, double val_2) {
+                try {
+                        fluid_ptr->update(QT_INPUTS, val_1, val_2);
+                        return 1; }
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");}
+                return _HUGE;
+               };
+
+        double  CP_Proosis::update_DP(double val_1, double val_2) {
+                try {
+                        fluid_ptr->update(DmassP_INPUTS, val_1, val_2);
+                        return 1; }
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");}
+                return _HUGE;
+               };
+
+        double  CP_Proosis::update_DT(double val_1, double val_2) {
+                try {
+                        fluid_ptr->update(DmassT_INPUTS, val_1, val_2);
+                        return 1; }
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");}
+                return _HUGE;
+               };
+        double  CP_Proosis::update_DH(double val_1, double val_2) {
+                try {
+                        fluid_ptr->update(DmassHmass_INPUTS, val_1, val_2);
+                        return 1; }
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");}
+                return _HUGE;
+               };
 
         double  CP_Proosis::T()
         {       return fluid_ptr->T();
@@ -137,3 +188,28 @@ using namespace CoolProp;
                 return fluid_ptr->Tmin();
         };
 
+        double CP_Proosis::molar_mass()
+        {       
+                return fluid_ptr->molar_mass();
+        };
+
+        double CP_Proosis::isentropic_expansion_coefficient()
+        {       
+                return fluid_ptr->isentropic_expansion_coefficient();
+        };
+        double CP_Proosis::cpmolar()
+        {       
+                return fluid_ptr->cpmolar();
+        };
+        double CP_Proosis::cvmolar()
+        {       
+                return fluid_ptr->cpmolar();
+        };
+        double CP_Proosis::compressibility_factor()
+        {       
+                return fluid_ptr->compressibility_factor();
+        };
+        double CP_Proosis::fundamental_derivative_of_gas_dynamics()
+        {       
+                return fluid_ptr->fundamental_derivative_of_gas_dynamics();
+        };

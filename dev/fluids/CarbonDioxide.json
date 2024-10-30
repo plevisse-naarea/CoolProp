@@ -253,7 +253,7 @@
           "smolar_units": "J/mol/K"
         }
       },
-      "T_max": 2000,
+      "T_max": 1000,
       "T_max_units": "K",
       "Ttriple": 216.592,
       "Ttriple_units": "K",
@@ -541,7 +541,7 @@
       "gas_constant_units": "J/mol/K",
       "molar_mass": 0.0440098,
       "molar_mass_units": "kg/mol",
-      "p_max": 800000000,
+      "p_max": 400e5,
       "p_max_units": "Pa",
       "pseudo_pure": false
     }

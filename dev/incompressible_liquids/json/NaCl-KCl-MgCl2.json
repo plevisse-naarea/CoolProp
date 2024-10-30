@@ -1,0 +1,86 @@
+{
+    "T_freeze": {
+      "NRMS": null, 
+      "coeffs": "null", 
+      "type": "notdefined"
+    }, 
+    "Tbase": 2.731500e+02, 
+    "Tmax": 1073.15, 
+    "Tmin": 656.15, 
+    "TminPsat": 1073.15, 
+    "conductivity": {
+      "NRMS": null, 
+      "coeffs": [
+        [
+          0.551
+        ], 
+        [
+          -2E-04
+        ]        
+      ], 
+      "type": "polynomial"
+    }, 
+    "density": {
+      "NRMS": null, 
+      "coeffs": [
+        [
+          1976.47157
+        ], 
+        [
+          -0.59247
+        ]
+      ], 
+      "type": "polynomial"
+    }, 
+    "description": "NaCl-KCl-MgCl2", 
+    "mass2input": {
+      "NRMS": null, 
+      "coeffs": "null", 
+      "type": "notdefined"
+    }, 
+    "mole2input": {
+      "NRMS": null, 
+      "coeffs": "null", 
+      "type": "notdefined"
+    }, 
+    "name": "NaCl-KCl-MgCl2", 
+    "reference": "CSP_Sunshot_Appendix_12.pdf page 113", 
+    "saturation_pressure": {
+      "NRMS": null, 
+      "coeffs": "null", 
+      "type": "notdefined"
+    }, 
+    "specific_heat": {
+      "NRMS": null, 
+      "coeffs": [
+        [
+          1197.043956
+        ], 
+        [
+          -0.281593
+        ]
+      ], 
+      "type": "polynomial"
+    }, 
+    "viscosity": {
+      "NRMS": null, 
+      "coeffs": [
+        [
+          5.71099E-03
+        ], 
+        [
+          -4.74835E-06
+        ]
+      ], 
+      "type": "polynomial"
+    }, 
+    "volume2input": {
+      "NRMS": null, 
+      "coeffs": "null", 
+      "type": "notdefined"
+    }, 
+    "xbase": 0.000000e+00, 
+    "xid": "pure", 
+    "xmax": 1.000000e+00, 
+    "xmin": 0.000000e+00
+  }
