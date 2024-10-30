@@ -1,21 +1,25 @@
 name: Mathcad wrapper
 
 on:
-  push:
-    branches: [ 'master', 'main', 'develop', 'actions_mathcad' ]
-    tags: [ 'v*' ]
-  pull_request:
-    branches: [ 'master', 'main', 'develop' ]
+  # ========= Commenting Pushes and Pull_Requests
+  #push:
+  #  branches: [ 'master', 'main', 'develop', 'actions_mathcad' ]
+  #  tags: [ 'v*' ]
+  #pull_request:
+  #  branches: [ 'master', 'main', 'develop' ]
+  # ========= Only going to let tis workflow run when called by the nightly build
+  # ========= TODO: Might need more than this for new version releases
+  workflow_call:
 
 jobs:
   build:
 
-    if: github.event_name != 'push' && github.event_name != 'pull_request'
+    #if: github.event_name != 'push' && github.event_name != 'pull_request'
 
     runs-on: windows-latest
 
     steps:
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4
       with:
         submodules: recursive
 
@@ -36,7 +40,7 @@ jobs:
         cmake --build build --target install --config Release
 
     - name: Archive artifacts
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
-          name: MathcadPrime
+          name: binaries-MathcadPrime
           path: install_root/MathcadPrime
