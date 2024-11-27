@@ -1,2 +1,6 @@
 @echo off
-python setup.py install --user
+py -m pip uninstall CoolProp
+Y
+py -m pip install setuptools
+py -m pip install Cython
+py setup.py install --user
