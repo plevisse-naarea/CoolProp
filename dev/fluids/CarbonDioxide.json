@@ -541,7 +541,7 @@
       "gas_constant_units": "J/mol/K",
       "molar_mass": 0.0440098,
       "molar_mass_units": "kg/mol",
-      "p_max": 400e5,
+      "p_max": 500e5,
       "p_max_units": "Pa",
       "pseudo_pure": false
     }
