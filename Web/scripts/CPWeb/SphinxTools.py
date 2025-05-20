@@ -20,6 +20,7 @@ Fluid Information
 
 .. csv-table::
    :header-rows: 1
+   :escape: @
    :widths: 40, 60
    :delim: ;
    :file: {fluid:s}-info.csv
@@ -48,6 +49,17 @@ In this figure, we start off with a state point given by T,P and then we calcula
 
 .. image:: Consistencyplots/{fluid:s}.png
 
+Superancillary Plots
+====================
+
+The following figure shows the accuracy of the superancillary functions relative to extended precision calculations carried out in C++ with the teqp library. The results of the iterative calculations with REFPROP and CoolProp are also shown.
+
+.. note::
+
+    You can download the script that generated the following figure here: :download:`(link to script)<Superancillaryplots/{fluid:s}.py>`, right-click the link and then save as... or the equivalent in your browser.  You can also download this figure :download:`as a PDF<Superancillaryplots/{fluid:s}.pdf>`.
+
+.. image:: Superancillaryplots/{fluid:s}.png
+
 """
 
 table_template = """ Parameter, Value
@@ -61,7 +73,6 @@ InChI; {inchi:s}
 InChIKey; {inchikey:s}
 SMILES; {smiles:s}
 ChemSpider ID; {ChemSpider_id:s}
-2D image; .. image:: {twoDurl:s}
 **Limits**;
 Maximum temperature [K];{Tmax:s}
 Maximum pressure [Pa];{pmax:s}
@@ -102,6 +113,12 @@ style = pybtex.plugin.find_plugin('pybtex.style.formatting', 'plain')()
 backend = pybtex.plugin.find_plugin('pybtex.backends', 'html')()
 parser = pybtex.database.input.bibtex.Parser()
 
+def formula2RST(formula):
+    """
+    See: https://docutils.sourceforge.io/docs/ref/rst/roles.html#subscript
+    """
+    return formula.replace('_{', r'\ :sub:`').replace('}',r'`\ ').replace(r'\ :sub:`1`\ ', '')
+
 
 def entry2html(entry):
     for e in entry:
@@ -140,8 +157,8 @@ class FluidInfoTableGenerator(object):
             ''' convert number to nicely formatted string '''
             n = str(n)
             if 'e' in n:
-                n = n.replace('e', ':math:`\times 10^{')
-                n += '}`'
+                l, r = n.split('e')
+                n = rf' :math:`{l}@\times 10^{{{r}}}`'
             else:
                 return n
             return n
@@ -164,7 +181,7 @@ class FluidInfoTableGenerator(object):
         ASHRAE = CoolProp.CoolProp.get_fluid_param_string(self.name, "ASHRAE34")
         formula = CoolProp.CoolProp.get_fluid_param_string(self.name, "formula")
         if formula:
-            formula = ':math:`' + formula + '`'
+            formula = formula2RST(formula)
         else:
             formula = 'Not applicable'
         formula = formula.replace('_{1}', '')

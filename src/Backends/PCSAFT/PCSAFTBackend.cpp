@@ -244,13 +244,13 @@ CoolPropDbl PCSAFTBackend::calc_pressure(void) {
 }
 
 CoolPropDbl PCSAFTBackend::calc_alphar(void) {
-    int ncomp = N;  // number of components
+    auto ncomp = N;  // number of components
     vector<double> d(ncomp);
-    for (int i = 0; i < ncomp; i++) {
+    for (auto i = 0U; i < ncomp; i++) {
         d[i] = components[i].getSigma() * (1 - 0.12 * exp(-3 * components[i].getU() / _T));
     }
     if (ion_term) {
-        for (int i = 0; i < ncomp; i++) {
+        for (auto i = 0U; i < ncomp; i++) {
             if (components[i].getZ() != 0) {
                 d[i] = components[i].getSigma() * (1 - 0.12);  // for ions the diameter is assumed to be temperature independent (see Held et al. 2014)
             }
@@ -425,7 +425,7 @@ CoolPropDbl PCSAFTBackend::calc_alphar(void) {
         for(std::vector<int>::iterator it = assoc_num.begin(); it != assoc_num.end(); ++it) {
             num_sites += *it;
             for (int i = 0; i < *it; i++) {
-                iA.push_back(it - assoc_num.begin());
+                iA.push_back(static_cast<int>(it - assoc_num.begin()));
             }
         }
 
@@ -437,10 +437,10 @@ CoolPropDbl PCSAFTBackend::calc_alphar(void) {
         // these indices are necessary because we are only using 1D vectors
         vector<double> XA (num_sites, 0);
         vector<double> delta_ij(num_sites * num_sites, 0);
-        int idxa = 0;
-        int idxi = 0; // index for the ii-th compound
-        int idxj = 0; // index for the jj-th compound
-        for (int i = 0; i < num_sites; i++) {
+        auto idxa = 0ULL;
+        auto idxi = 0ULL; // index for the ii-th compound
+        auto idxj = 0ULL; // index for the jj-th compound
+        for (auto i = 0; i < num_sites; i++) {
             idxi = iA[i]*ncomp+iA[i];
             for (int j = 0; j < num_sites; j++) {
                 idxj = iA[j]*ncomp+iA[j];
@@ -514,14 +514,14 @@ CoolPropDbl PCSAFTBackend::calc_alphar(void) {
 }
 
 CoolPropDbl PCSAFTBackend::calc_dadt(void) {
-    int ncomp = N;  // number of components
+    auto ncomp = N;  // number of components
     vector<double> d(ncomp), dd_dt(ncomp);
-    for (int i = 0; i < ncomp; i++) {
+    for (auto i = 0U; i < ncomp; i++) {
         d[i] = components[i].getSigma() * (1 - 0.12 * exp(-3 * components[i].getU() / _T));
         dd_dt[i] = components[i].getSigma() * -3 * components[i].getU() / _T / _T * 0.12 * exp(-3 * components[i].getU() / _T);
     }
     if (ion_term) {
-        for (int i = 0; i < ncomp; i++) {
+        for (auto i = 0U; i < ncomp; i++) {
             if (components[i].getZ() != 0) {
                 d[i] = components[i].getSigma() * (1 - 0.12);  // for ions the diameter is assumed to be temperature independent (see Held et al. 2014)
                 dd_dt[i] = 0.;
@@ -741,7 +741,7 @@ CoolPropDbl PCSAFTBackend::calc_dadt(void) {
         for(std::vector<int>::iterator it = assoc_num.begin(); it != assoc_num.end(); ++it) {
             num_sites += *it;
             for (int i = 0; i < *it; i++) {
-                iA.push_back(it - assoc_num.begin());
+                iA.push_back(static_cast<int>(it - assoc_num.begin()));
             }
         }
 
@@ -754,12 +754,12 @@ CoolPropDbl PCSAFTBackend::calc_dadt(void) {
         vector<double> XA (num_sites, 0);
         vector<double> delta_ij(num_sites * num_sites, 0);
         vector<double> ddelta_dt(num_sites * num_sites, 0);
-        int idxa = 0;
-        int idxi = 0; // index for the ii-th compound
-        int idxj = 0; // index for the jj-th compound
-        for (int i = 0; i < num_sites; i++) {
+        std::size_t idxa = 0UL;
+        std::size_t idxi = 0UL; // index for the ii-th compound
+        std::size_t idxj = 0UL;  // index for the jj-th compound
+        for (auto i = 0; i < num_sites; i++) {
             idxi = iA[i]*ncomp+iA[i];
-            for (int j = 0; j < num_sites; j++) {
+            for (auto j = 0; j < num_sites; j++) {
                 idxj = iA[j]*ncomp+iA[j];
                 if (assoc_matrix[idxa] != 0) {
                     double eABij = (components[iA[i]].getUAB()+components[iA[j]].getUAB())/2.;
@@ -859,13 +859,13 @@ CoolPropDbl PCSAFTBackend::calc_smolar_residual(void) {
 }
 
 vector<CoolPropDbl> PCSAFTBackend::calc_fugacity_coefficients(void) {
-    int ncomp = N;  // number of components
+    auto ncomp = N;  // number of components
     vector<double> d(ncomp);
-    for (int i = 0; i < ncomp; i++) {
+    for (auto i = 0U; i < ncomp; i++) {
         d[i] = components[i].getSigma() * (1 - 0.12 * exp(-3 * components[i].getU() / _T));
     }
     if (ion_term) {
-        for (int i = 0; i < ncomp; i++) {
+        for (auto i = 0U; i < ncomp; i++) {
             if (components[i].getZ() != 0) {
                 d[i] = components[i].getSigma() * (1 - 0.12);  // for ions the diameter is assumed to be temperature independent (see Held et al. 2014)
             }
@@ -1199,7 +1199,7 @@ vector<CoolPropDbl> PCSAFTBackend::calc_fugacity_coefficients(void) {
         for(std::vector<int>::iterator it = assoc_num.begin(); it != assoc_num.end(); ++it) {
             num_sites += *it;
             for (int i = 0; i < *it; i++) {
-                iA.push_back(it - assoc_num.begin());
+                iA.push_back(static_cast<int>(it - assoc_num.begin()));
             }
         }
 
@@ -1211,12 +1211,12 @@ vector<CoolPropDbl> PCSAFTBackend::calc_fugacity_coefficients(void) {
         // these indices are necessary because we are only using 1D vectors
         vector<double> XA (num_sites, 0);
         vector<double> delta_ij(num_sites * num_sites, 0);
-        int idxa = 0;
-        int idxi = 0; // index for the ii-th compound
-        int idxj = 0; // index for the jj-th compound
-        for (int i = 0; i < num_sites; i++) {
+        std::size_t idxa = 0UL;
+        std::size_t idxi = 0UL;  // index for the ii-th compound
+        std::size_t idxj = 0UL;  // index for the jj-th compound
+        for (auto i = 0UL; i < static_cast<std::size_t>(num_sites); i++) {
             idxi = iA[i]*ncomp+iA[i];
-            for (int j = 0; j < num_sites; j++) {
+            for (auto j = 0UL; j < static_cast<std::size_t>(num_sites); j++) {
                 idxj = iA[j]*ncomp+iA[j];
                 if (assoc_matrix[idxa] != 0) {
                     double eABij = (components[iA[i]].getUAB()+components[iA[j]].getUAB())/2.;
@@ -1235,12 +1235,12 @@ vector<CoolPropDbl> PCSAFTBackend::calc_fugacity_coefficients(void) {
         vector<double> ddelta_dx(num_sites * num_sites * ncomp, 0);
         int idx_ddelta = 0;
         for (int k = 0; k < ncomp; k++) {
-            int idxi = 0; // index for the ii-th compound
-            int idxj = 0; // index for the jj-th compound
+            std::size_t idxi = 0UL; // index for the ii-th compound
+            std::size_t idxj = 0UL;  // index for the jj-th compound
             idxa = 0;
-            for (int i = 0; i < num_sites; i++) {
+            for (auto i = 0UL; i < static_cast<std::size_t>(num_sites); i++) {
                 idxi = iA[i]*ncomp+iA[i];
-                for (int j = 0; j < num_sites; j++) {
+                for (auto j = 0UL; j < static_cast<std::size_t>(num_sites); j++) {
                     idxj = iA[j]*ncomp+iA[j];
                     if (assoc_matrix[idxa] != 0) {
                         double eABij = (components[iA[i]].getUAB()+components[iA[j]].getUAB())/2.;
@@ -1346,13 +1346,13 @@ CoolPropDbl PCSAFTBackend::calc_gibbsmolar_residual(void) {
 }
 
 CoolPropDbl PCSAFTBackend::calc_compressibility_factor(void) {
-    int ncomp = N;  // number of components
+    auto ncomp = N;  // number of components
     vector<double> d(ncomp);
-    for (int i = 0; i < ncomp; i++) {
+    for (auto i = 0UL; i < ncomp; i++) {
         d[i] = components[i].getSigma() * (1 - 0.12 * exp(-3 * components[i].getU() / _T));
     }
     if (ion_term) {
-        for (int i = 0; i < ncomp; i++) {
+        for (auto i = 0UL; i < ncomp; i++) {
             if (components[i].getZ() != 0) {
                 d[i] = components[i].getSigma() * (1 - 0.12);  // for ions the diameter is assumed to be temperature independent (see Held et al. 2014)
             }
@@ -1553,7 +1553,7 @@ CoolPropDbl PCSAFTBackend::calc_compressibility_factor(void) {
         for(std::vector<int>::iterator it = assoc_num.begin(); it != assoc_num.end(); ++it) {
             num_sites += *it;
             for (int i = 0; i < *it; i++) {
-                iA.push_back(it - assoc_num.begin());
+                iA.push_back(static_cast<int>(it - assoc_num.begin()));
             }
         }
 
@@ -1565,12 +1565,12 @@ CoolPropDbl PCSAFTBackend::calc_compressibility_factor(void) {
         // these indices are necessary because we are only using 1D vectors
         vector<double> XA (num_sites, 0);
         vector<double> delta_ij(num_sites * num_sites, 0);
-        int idxa = 0;
-        int idxi = 0; // index for the ii-th compound
-        int idxj = 0; // index for the jj-th compound
-        for (int i = 0; i < num_sites; i++) {
+        std::size_t idxa = 0UL;
+        std::size_t idxi = 0UL;  // index for the ii-th compound
+        std::size_t idxj = 0UL;  // index for the jj-th compound
+        for (auto i = 0UL; i < static_cast<std::size_t>(num_sites); i++) {
             idxi = iA[i]*ncomp+iA[i];
-            for (int j = 0; j < num_sites; j++) {
+            for (auto j = 0UL; j < static_cast<std::size_t>(num_sites); j++) {
                 idxj = iA[j]*ncomp+iA[j];
                 if (assoc_matrix[idxa] != 0) {
                     double eABij = (components[iA[i]].getUAB()+components[iA[j]].getUAB())/2.;
@@ -1589,12 +1589,12 @@ CoolPropDbl PCSAFTBackend::calc_compressibility_factor(void) {
         vector<double> ddelta_dx(num_sites * num_sites * ncomp, 0);
         int idx_ddelta = 0;
         for (int k = 0; k < ncomp; k++) {
-            int idxi = 0; // index for the ii-th compound
-            int idxj = 0; // index for the jj-th compound
+            std::size_t idxi = 0UL;  // index for the ii-th compound
+            std::size_t idxj = 0UL;  // index for the jj-th compound
             idxa = 0;
-            for (int i = 0; i < num_sites; i++) {
+            for (auto i = 0UL; i < static_cast<std::size_t>(num_sites); i++) {
                 idxi = iA[i]*ncomp+iA[i];
-                for (int j = 0; j < num_sites; j++) {
+                for (auto j = 0UL; j < static_cast<std::size_t>(num_sites); j++) {
                     idxj = iA[j]*ncomp+iA[j];
                     if (assoc_matrix[idxa] != 0) {
                         double eABij = (components[iA[i]].getUAB()+components[iA[j]].getUAB())/2.;
@@ -1874,8 +1874,7 @@ phases PCSAFTBackend::calc_phase_internal(CoolProp::input_pairs input_pair) {
                 SatL->_T = _T; SatV->_T = _T;
                 try {
                     flash_QT(*this);
-                }
-                catch (const SolutionError& ex) {
+                } catch (const SolutionError& /* ex */) {
                     phase = iphase_supercritical;
                     break;
                 }
@@ -1916,7 +1915,7 @@ phases PCSAFTBackend::calc_phase_internal(CoolProp::input_pairs input_pair) {
             SatV->_T = _T;
             try {
                 flash_QT(*this);
-            } catch (const SolutionError& ex) {
+            } catch (const SolutionError& /* ex */) {
                 phase = iphase_supercritical;
                 break;
             }
@@ -1964,9 +1963,9 @@ void PCSAFTBackend::flash_QT(PCSAFTBackend &PCSAFT) {
         p_guess = estimate_flash_p(PCSAFT);
         p = outerTQ(p_guess, PCSAFT);
         solution_found = true;
+    } catch (const SolutionError& /* ex */) {
+    } catch (const ValueError& /* ex */) {
     }
-    catch (const SolutionError& ex) {}
-    catch (const ValueError& ex) {}
 
     // if solution hasn't been found, try cycling through a range of pressures
     if (!solution_found) {
@@ -1978,9 +1977,9 @@ void PCSAFTBackend::flash_QT(PCSAFTBackend &PCSAFT) {
             try {
                 p = outerTQ(pow(10, p_guess), PCSAFT);
                 solution_found = true;
-            } catch (const SolutionError& ex) {
+            } catch (const SolutionError& /* ex */) {
                 p_guess += p_step;
-            } catch (const ValueError& ex) {
+            } catch (const ValueError& /* ex */) {
                 p_guess += p_step;
             }
         }
@@ -2005,9 +2004,9 @@ void PCSAFTBackend::flash_PQ(PCSAFTBackend &PCSAFT) {
         t_guess = estimate_flash_t(PCSAFT);
         t = outerPQ(t_guess, PCSAFT);
         solution_found = true;
+    } catch (const SolutionError& /* ex */) {
+    } catch (const ValueError& /* ex */) {
     }
-    catch (const SolutionError& ex) {}
-    catch (const ValueError& ex) {}
 
     // if solution hasn't been found, try calling the flash function directly with a range of initial temperatures
     if (!solution_found) {
@@ -2023,9 +2022,9 @@ void PCSAFTBackend::flash_PQ(PCSAFTBackend &PCSAFT) {
             try {
                 t = outerPQ(t_guess, PCSAFT);
                 solution_found = true;
-            } catch (const SolutionError& ex) {
+            } catch (const SolutionError& /* ex */) {
                 t_guess -= t_step;
-            } catch (const ValueError& ex) {
+            } catch (const ValueError& /* ex */) {
                 t_guess -= t_step;
             }
         }
@@ -2044,9 +2043,9 @@ void PCSAFTBackend::flash_PQ(PCSAFTBackend &PCSAFT) {
 
 double PCSAFTBackend::outerPQ(double t_guess, PCSAFTBackend &PCSAFT) {
     // Based on the algorithm proposed in H. A. J. Watson, M. Vikse, T. Gundersen, and P. I. Barton, “Reliable Flash Calculations: Part 1. Nonsmooth Inside-Out Algorithms,” Ind. Eng. Chem. Res., vol. 56, no. 4, pp. 960–973, Feb. 2017, doi: 10.1021/acs.iecr.6b03956.
-    int ncomp = N; // number of components
+    auto ncomp = N; // number of components
     double TOL = 1e-8;
-    double MAXITER = 200;
+    int MAXITER = 200;
 
     // Define the residual to be driven to zero
     class SolverInnerResid : public FuncWrapper1D
@@ -2059,12 +2058,12 @@ double PCSAFTBackend::outerPQ(double t_guess, PCSAFTBackend &PCSAFT) {
         SolverInnerResid(PCSAFTBackend &PCSAFT, CoolPropDbl kb0, vector<CoolPropDbl> u)
         : PCSAFT(PCSAFT), kb0(kb0), u(u){}
         CoolPropDbl call(CoolPropDbl R){
-            int ncomp = PCSAFT.components.size();
+            auto ncomp = PCSAFT.components.size();
             double error = 0;
 
             vector<double> pp(ncomp, 0);
             double L = 0;
-            for (int i = 0; i < ncomp; i++) {
+            for (auto i = 0U; i < ncomp; i++) {
                 if (!PCSAFT.ion_term || PCSAFT.components[i].getZ() == 0) {
                     pp[i] = PCSAFT.mole_fractions[i] / (1 - R + kb0 * R * exp(u[i]));
                     L += pp[i];
@@ -2306,9 +2305,9 @@ double PCSAFTBackend::outerPQ(double t_guess, PCSAFTBackend &PCSAFT) {
 
 double PCSAFTBackend::outerTQ(double p_guess, PCSAFTBackend &PCSAFT) {
     // Based on the algorithm proposed in H. A. J. Watson, M. Vikse, T. Gundersen, and P. I. Barton, “Reliable Flash Calculations: Part 1. Nonsmooth Inside-Out Algorithms,” Ind. Eng. Chem. Res., vol. 56, no. 4, pp. 960–973, Feb. 2017, doi: 10.1021/acs.iecr.6b03956.
-    int ncomp = N; // number of components
+    auto ncomp = N; // number of components
     double TOL = 1e-8;
-    double MAXITER = 200;
+    int MAXITER = 200;
 
     // Define the residual to be driven to zero
     class SolverInnerResid : public FuncWrapper1D
@@ -2321,7 +2320,7 @@ double PCSAFTBackend::outerTQ(double p_guess, PCSAFTBackend &PCSAFT) {
         SolverInnerResid(PCSAFTBackend &PCSAFT, CoolPropDbl kb0, vector<CoolPropDbl> u)
         : PCSAFT(PCSAFT), kb0(kb0), u(u){}
         CoolPropDbl call(CoolPropDbl R){
-            int ncomp = PCSAFT.components.size();
+            auto ncomp = PCSAFT.components.size();
             double error = 0;
 
             vector<double> pp(ncomp, 0);
@@ -2542,7 +2541,7 @@ double PCSAFTBackend::estimate_flash_t(PCSAFTBackend &PCSAFT) {
     Get a quick estimate of the temperature at which VLE occurs
     */
     double t_guess = _HUGE;
-    int ncomp = N; // number of components
+    auto ncomp = N; // number of components
 
     double x_ions = 0.; // overall mole fraction of ions in the system
     for (int i = 0; i < ncomp; i++) {
@@ -2590,7 +2589,7 @@ double PCSAFTBackend::estimate_flash_t(PCSAFTBackend &PCSAFT) {
             double intercept = std::log10(p1) - slope * (1/t);
             t_guess = slope / (std::log10(PCSAFT._p) - intercept);
             guess_found = true;
-        } catch (const SolutionError& ex) {
+        } catch (const SolutionError& /* ex */) {
             t_start -= t_step;
         }
     }
@@ -2608,10 +2607,10 @@ double PCSAFTBackend::estimate_flash_p(PCSAFTBackend &PCSAFT) {
     Get a quick estimate of the pressure at which VLE occurs
     */
     double p_guess = _HUGE;
-    int ncomp = N; // number of components
+    auto ncomp = N; // number of components
 
     double x_ions = 0.; // overall mole fraction of ions in the system
-    for (int i = 0; i < ncomp; i++) {
+    for (auto i = 0U; i < ncomp; i++) {
         if (PCSAFT.ion_term && PCSAFT.components[i].getZ() != 0) {
             x_ions += PCSAFT.mole_fractions[i];
         }
@@ -2771,18 +2770,18 @@ CoolPropDbl PCSAFTBackend::solver_rho_Tp(CoolPropDbl T, CoolPropDbl p, phases ph
     double x_lo_molar = 1e-8, x_hi_molar = 1e7;
 
     if (x_lo.size() == 1) {
-        rho_guess = reduced_to_molar((x_lo[0] + x_hi[0]) / 2., T);
+//        rho_guess = reduced_to_molar((x_lo[0] + x_hi[0]) / 2., T);
         x_lo_molar = reduced_to_molar(x_lo[0], T);
         x_hi_molar = reduced_to_molar(x_hi[0], T);
         rho = Brent(resid, x_lo_molar, x_hi_molar, DBL_EPSILON, 1e-8, 200);
     } else if (x_lo.size() <= 3 && !x_lo.empty()) {
         if ((phase == iphase_liquid) || (phase == iphase_supercritical_liquid)) {
-            rho_guess = reduced_to_molar((x_lo.back() + x_hi.back()) / 2., T);
+//            rho_guess = reduced_to_molar((x_lo.back() + x_hi.back()) / 2., T);
             x_lo_molar = reduced_to_molar(x_lo.back(), T);
             x_hi_molar = reduced_to_molar(x_hi.back(), T);
             rho = Brent(resid, x_lo_molar, x_hi_molar, DBL_EPSILON, 1e-8, 200);
         } else if ((phase == iphase_gas) || (phase == iphase_supercritical_gas) || (phase == iphase_supercritical)) {
-            rho_guess = reduced_to_molar((x_lo[0] + x_hi[0]) / 40., T);  // starting with a lower guess often provides better results
+//            rho_guess = reduced_to_molar((x_lo[0] + x_hi[0]) / 40., T);  // starting with a lower guess often provides better results
             x_lo_molar = reduced_to_molar(x_lo[0], T);
             x_hi_molar = reduced_to_molar(x_hi[0], T);
             rho = Brent(resid, x_lo_molar, x_hi_molar, DBL_EPSILON, 1e-8, 200);
@@ -2791,7 +2790,6 @@ CoolPropDbl PCSAFTBackend::solver_rho_Tp(CoolPropDbl T, CoolPropDbl p, phases ph
         // if multiple roots to check, then find the one with the minimum gibbs energy. Reference: Privat R, Gani R, Jaubert JN. Are safe results obtained when the PC-SAFT equation of state is applied to ordinary pure chemicals?. Fluid Phase Equilibria. 2010 Aug 15;295(1):76-92.
         double g_min = 1e60;
         for (int i = 0; i < x_lo.size(); i++) {
-            rho_guess = reduced_to_molar((x_lo[i] + x_hi[i]) / 2., T);
             x_lo_molar = reduced_to_molar(x_lo[i], T);
             x_hi_molar = reduced_to_molar(x_hi[i], T);
             double rho_i = Brent(resid, x_lo_molar, x_hi_molar, DBL_EPSILON, 1e-8, 200);
@@ -2844,11 +2842,11 @@ CoolPropDbl PCSAFTBackend::calc_molar_mass(void) {
 vector<double> PCSAFTBackend::XA_find(vector<double> XA_guess, vector<double> delta_ij, double den,
     vector<double> x) {
     /**Iterate over this function in order to solve for XA*/
-    int num_sites = XA_guess.size();
+    auto num_sites = XA_guess.size();
     vector<double> XA = XA_guess;
 
     int idxij = -1; // index for delta_ij
-    for (int i = 0; i < num_sites; i++) {
+    for (auto i = 0U; i < num_sites; i++) {
         double summ = 0.;
         for (int j = 0; j < num_sites; j++) {
             idxij += 1;
@@ -2864,13 +2862,13 @@ vector<double> PCSAFTBackend::XA_find(vector<double> XA_guess, vector<double> de
 vector<double> PCSAFTBackend::dXAdt_find(vector<double> delta_ij, double den,
     vector<double> XA, vector<double> ddelta_dt, vector<double> x) {
     /**Solve for the derivative of XA with respect to temperature.*/
-    int num_sites = XA.size();
+    auto num_sites = XA.size();
     Eigen::MatrixXd B = Eigen::MatrixXd::Zero(num_sites, 1);
     Eigen::MatrixXd A = Eigen::MatrixXd::Zero(num_sites, num_sites);
 
     double summ;
     int ij = 0;
-    for (int i = 0; i < num_sites; i++) {
+    for (auto i = 0U; i < num_sites; i++) {
         summ = 0;
         for (int j = 0; j < num_sites; j++) {
             B(i) -= x[j]*XA[j]*ddelta_dt[ij];
@@ -2894,16 +2892,16 @@ vector<double> PCSAFTBackend::dXAdx_find(vector<int> assoc_num, vector<double> d
     double den, vector<double> XA, vector<double> ddelta_dx, vector<double> x) {
     /**Solve for the derivative of XA with respect to composition, or actually with respect
     to rho_i (the molar density of component i, which equals x_i * rho).*/
-    int num_sites = XA.size();
-    int ncomp = assoc_num.size();
+    auto num_sites = XA.size();
+    auto ncomp = assoc_num.size();
     Eigen::MatrixXd B(num_sites*ncomp, 1);
     Eigen::MatrixXd A = Eigen::MatrixXd::Zero(num_sites*ncomp, num_sites*ncomp);
 
     double sum1, sum2;
     int idx1 = 0;
     int ij = 0;
-    for (int i = 0; i < ncomp; i++) {
-        for (int j = 0; j < num_sites; j++) {
+    for (auto i = 0U; i < ncomp; i++) {
+        for (auto j = 0U; j < num_sites; j++) {
             sum1 = 0;
             for (int k = 0; k < num_sites; k++) {
                 sum1 = sum1 + den*x[k]*(XA[k]*ddelta_dx[i*num_sites*num_sites + j*num_sites + k]);
@@ -2936,9 +2934,9 @@ void PCSAFTBackend::set_assoc_matrix(){
 
     for (int i = 0; i < N; i++){
         vector<std::string> assoc_scheme = components[i].getAssocScheme();
-        int num_sites = 0;
-        int num = assoc_scheme.size();
-        for (int j = 0; j < num; j++) {
+        auto num_sites = 0;
+        auto num = assoc_scheme.size();
+        for (auto j = 0U; j < num; j++) {
             switch(get_scheme_index(assoc_scheme[j])) {
                 case i1: {
                     charge.push_back(0);

@@ -6,6 +6,21 @@ High-Level Interface
 
 .. contents:: :depth: 2
 
+Versions
+--------
+
+The version that is currently in use
+
+.. ipython::
+
+    In [1]: import CoolProp; CP = CoolProp.CoolProp
+
+    In [2]: CoolProp.__version__, CP.get_global_param_string("version")
+
+    In [3]: CoolProp.__gitrevision__, CP.get_global_param_string("gitrevision")
+
+
+
 PropsSI function
 ----------------
 
@@ -98,7 +113,7 @@ On each call to ``PropsSI()``, the imposed phase is reset to "not_imposed" as lo
 * If the phase string is not one of the valid phase strings in the table above
 * If the phase string is applied to more than one of the Input key parameters
 
-In addition, for consistency with the low-level interface, the valid phase strings in the table above may be prefixed with either "phase_" or "iphase_" and still be recognized as a valid phase string.
+In addition, for consistency with the low-level interface, the valid phase strings in the table above may be prefixed with either "phase\_" or "iphase\_" and still be recognized as a valid phase string.
 
 .. warning::
 

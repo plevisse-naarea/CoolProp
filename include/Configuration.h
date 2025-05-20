@@ -3,6 +3,8 @@
 
 #include "Exceptions.h"
 #include "CoolPropTools.h"
+#include <cstdlib>
+#include <unordered_map>
 
 #if !defined(SWIG)  // Hide this for swig - Swig gets confused
 #    include "rapidjson_include.h"
@@ -73,6 +75,7 @@
     X(VTPR_ALWAYS_RELOAD_LIBRARY, "VTPR_ALWAYS_RELOAD_LIBRARY", false,                                                                               \
       "If true, the library will always be reloaded, no matter what is currently loaded")                                                            \
     X(FLOAT_PUNCTUATION, "FLOAT_PUNCTUATION", ".", "The first character of this string will be used as the separator between the number fraction.")  \
+    X(ENABLE_SUPERANCILLARIES, "ENABLE_SUPERANCILLARIES", true, "If true, the superancillary functions will be used for VLE of pure fluids")        \
     X(LIST_STRING_DELIMITER, "LIST_STRING_DELIMITER", ",", "The delimiter to be used when converting a list of strings to a string")
 
 // Use preprocessor to create the Enum
@@ -113,6 +116,8 @@ std::string config_key_description(const std::string& key);
 class ConfigurationItem
 {
    public:
+    ConfigurationDataTypes get_type() const { return type; }
+    
     /// Cast to boolean
     operator bool() const {
         check_data_type(CONFIGURATION_BOOL_TYPE);
@@ -272,7 +277,7 @@ class ConfigurationItem
 class Configuration
 {
    protected:
-    std::map<configuration_keys, ConfigurationItem> items;
+    std::unordered_map<configuration_keys, ConfigurationItem> items;
 
    public:
     Configuration() {
@@ -283,7 +288,7 @@ class Configuration
     /// Get an item from the configuration
     ConfigurationItem& get_item(configuration_keys key) {
         // Try to find it
-        std::map<configuration_keys, ConfigurationItem>::iterator it = items.find(key);
+        std::unordered_map<configuration_keys, ConfigurationItem>::iterator it = items.find(key);
         // If equal to end, not found
         if (it != items.end()) {
             // Found, return it
@@ -299,9 +304,71 @@ class Configuration
     };
 
     /// Return a reference to all of the items
-    std::map<configuration_keys, ConfigurationItem>& get_items(void) {
+    std::unordered_map<configuration_keys, ConfigurationItem>& get_items(void) {
         return items;
     };
+    
+    bool possibly_set_from_env(configuration_keys key){
+        /// Try to get from environment variable with the key name, prefixed by "COOLPROP_"
+        std::string envkey = "COOLPROP_" + config_key_to_string(key);
+        const char *envval = std::getenv(envkey.c_str());
+        if (envval){
+            auto tobool = [](const std::string x){
+                if (x == "True" || x == "true"){ return true;}
+                if (x == "False" || x == "false"){ return false;}
+                throw ValueError(x);
+            };
+            switch (get_item(key).get_type()){
+                case ConfigurationDataTypes::CONFIGURATION_STRING_TYPE:
+                    items.erase(key); items.emplace(key, ConfigurationItem(key, std::string(envval)));
+                    break;
+                case ConfigurationDataTypes::CONFIGURATION_INTEGER_TYPE:
+                    int i;
+                    try{
+                        i = std::stoi(envval);
+                    }
+                    catch(...){
+                        auto skey = config_key_to_string(key);
+                        std::string msg = "Unable to convert \""+std::string(envval)+"\" to int for key ["+skey+"]";
+                        std::cerr << msg << std::endl;
+                        throw ValueError(msg);
+                    }
+                    items.erase(key); items.emplace(key, ConfigurationItem(key, i));
+                    break;
+                case ConfigurationDataTypes::CONFIGURATION_DOUBLE_TYPE:
+                    double d;
+                    try{
+                        d = std::stod(envval);
+                    }
+                    catch(...){
+                        auto skey = config_key_to_string(key);
+                        std::string msg = "Unable to convert \""+std::string(envval)+"\" to double for key ["+skey+"]";
+                        std::cerr << msg << std::endl;
+                        throw ValueError(msg);
+                    }
+                    items.erase(key); items.emplace(key, ConfigurationItem(key, d));
+                    break;
+                case ConfigurationDataTypes::CONFIGURATION_BOOL_TYPE:
+                    bool b;
+                    try{
+                        b = tobool(envval);
+                    }
+                    catch(...){
+                        auto skey = config_key_to_string(key);
+                        std::string msg = "Unable to convert \""+std::string(envval)+"\" to bool for key ["+skey+"]";
+                        std::cerr << msg << std::endl;
+                        throw ValueError(msg);
+                    }
+                    items.erase(key); items.emplace(key, ConfigurationItem(key, b));
+                    break;
+                default:
+                    auto skey = config_key_to_string(key);
+                    throw ValueError("This key ["+skey+"] has the wrong type; value was "+std::string(envval)+" ");
+            }
+            return true;
+        }
+        return false;
+    }
 
     /// Set the default values in the configuration
     void set_defaults(void) {
@@ -312,6 +379,12 @@ class Configuration
 #define X(Enum, String, Default, Desc) add_item(ConfigurationItem(Enum, Default));
         CONFIGURATION_KEYS_ENUM
 #undef X
+
+    // See if the variable is already present as environment variable
+#define X(Enum, String, Default, Desc) possibly_set_from_env(Enum);
+        CONFIGURATION_KEYS_ENUM
+#undef X
+        
     };
 };
 

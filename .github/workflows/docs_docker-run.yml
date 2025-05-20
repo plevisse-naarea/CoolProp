@@ -22,26 +22,27 @@ jobs:
     
     container:
       image: ghcr.io/coolprop/coolprop_docs_02_builder:dev
+      # options: --user 1001 --group 1001
       credentials:
          username: ${{ github.actor }}
          password: ${{ secrets.GITHUB_TOKEN }}
          
     steps: 
-    - uses: actions/checkout@v3
+    - uses: actions/checkout@v4.2.2
       with:
         submodules: recursive
     
-    - uses: actions/cache@v3
+    - uses: actions/cache@v4
       if: ${{ !env.ACT }} # skip during local actions testing
       id: cached-props # steps.cached-props.outputs.cache-hit != 'true'
       with:
         path: |
           ./Web/fluid_properties/fluids/Consistencyplots
-          ./Web/_static/fluid_properties/Incompressibles_reports  
-          ./Web/fluid_properties/Incompressibles_mass-based-fluids
-          ./Web/fluid_properties/Incompressibles_mole-based-fluids
-          ./Web/fluid_properties/Incompressibles_volume-based-fluids
-          ./Web/fluid_properties/Incompressibles_pure-fluids
+          ./Web/_static/fluid_properties/Incompressibles_reports
+          ./Web/fluid_properties/Incompressibles_mass-based-fluids.csv
+          ./Web/fluid_properties/Incompressibles_mole-based-fluids.csv
+          ./Web/fluid_properties/Incompressibles_volume-based-fluids.csv
+          ./Web/fluid_properties/Incompressibles_pure-fluids.csv
           ./Web/scripts/incompressibles_consistency
         key: cached-props
         #key: cached-props-${{ github.sha }}
@@ -71,17 +72,19 @@ jobs:
         cat $GITHUB_ENV
     
     - name: Build and install wheel using bdist_wheel
-      working-directory: ./wrappers/Python/
       shell: bash
       run: |
+        git config --global --add safe.directory /__w/CoolProp/CoolProp
+        echo "$(git rev-parse HEAD)" > dev/gitrevision.txt
         source activate docs
-        python setup.py bdist_wheel --dist-dir dist cmake=default,64
-        pip install -vvv --force-reinstall --ignore-installed --upgrade --no-index `ls dist/*.whl`
+        pip -vv wheel .
+        pip install -vvv --force-reinstall --ignore-installed --upgrade --no-index `ls *.whl`
         
     - name: Test the installed CoolProp version
       shell: bash
       run: |
         source activate docs
+        python -c "import CoolProp; print(CoolProp.__version__)"
         python -c "import CoolProp; print(CoolProp.__gitrevision__)"
         python -c "import CoolProp; print(CoolProp.__file__)"
         
@@ -111,7 +114,7 @@ jobs:
         
     - name: Upload GitHub Pages artifact
       if: ${{ !env.ACT }} # skip during local actions testing
-      uses: actions/upload-pages-artifact@v1
+      uses: actions/upload-pages-artifact@v3
       with:
         path: ./Web/_build/html/
     
@@ -165,4 +168,4 @@ jobs:
       #if: contains(github.ref, 'refs/tags')
       if: ${{ !env.ACT }} # skip during local actions testing
       id: deployment
-      uses: actions/deploy-pages@v1
+      uses: actions/deploy-pages@v4

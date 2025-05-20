@@ -38,6 +38,7 @@ surface tension                 N/m
 #include "AbstractState.h"
 
 #include <stdlib.h>
+#include <optional>
 #include <string>
 #include <stdio.h>
 #include <iostream>
@@ -73,8 +74,22 @@ char refpropPath[] = "";
 #    pragma error
 #endif
 
+/// Query an environment variable and return in optional if present
+std::optional<std::string> get_envvar(const char* var){
+    char* valptr = getenv(var);
+    if(valptr == nullptr){
+        return std::nullopt;
+    }
+    else{
+        return std::string(valptr);
+    }
+}
+
 /// Find either FLUIDS or fluids folder relative to the root path provided; return the path
 std::string get_casesensitive_fluids(const std::string& root) {
+    if (get_envvar("COOLPROP_REFPROP_ROOT")){
+        return "";
+    }
     std::string joined = join_path(root, "fluids");
     if (path_exists(joined)) {
         return joined;
@@ -88,6 +103,9 @@ std::string get_casesensitive_fluids(const std::string& root) {
     }
 }
 std::string get_REFPROP_fluid_path_prefix() {
+    if (get_envvar("COOLPROP_REFPROP_ROOT")){
+        return "";
+    }
     std::string rpPath = refpropPath;
     // Allow the user to specify an alternative REFPROP path by configuration value
     std::string alt_refprop_path = CoolProp::get_config_string(ALTERNATIVE_REFPROP_PATH);
@@ -111,6 +129,9 @@ std::string get_REFPROP_fluid_path_prefix() {
 #endif
 }
 std::string get_REFPROP_mixtures_path_prefix() {
+    if (get_envvar("COOLPROP_REFPROP_ROOT")){
+        return "";
+    }
     std::string rpPath = refpropPath;
     // Allow the user to specify an alternative REFPROP path by configuration value
     std::string alt_refprop_path = CoolProp::get_config_string(ALTERNATIVE_REFPROP_PATH);
@@ -215,16 +236,26 @@ bool REFPROPMixtureBackend::REFPROP_supported() {
             // Function names were defined in "REFPROP_lib.h",
             // This platform theoretically supports Refprop.
             std::string err;
+            
+            bool loaded_REFPROP = false;
+            
+            auto root = get_envvar("COOLPROP_REFPROP_ROOT");
             const std::string alt_rp_path = get_config_string(ALTERNATIVE_REFPROP_PATH);
             const std::string alt_rp_name = get_config_string(ALTERNATIVE_REFPROP_LIBRARY_PATH);
-            bool loaded_REFPROP = false;
-            if (!alt_rp_name.empty()) {
-                loaded_REFPROP = ::load_REFPROP(err, "", alt_rp_name);
-            } else {
-                if (alt_rp_path.empty()) {
-                    loaded_REFPROP = ::load_REFPROP(err, refpropPath, "");
+            
+            if (root){
+                loaded_REFPROP = ::load_REFPROP(err, root.value().c_str(), "");
+                SETPATHdll(const_cast<char*>(root.value().c_str()), 400);
+            }
+            if (!loaded_REFPROP){
+                if (!alt_rp_name.empty()) {
+                    loaded_REFPROP = ::load_REFPROP(err, "", alt_rp_name);
                 } else {
-                    loaded_REFPROP = ::load_REFPROP(err, alt_rp_path, "");
+                    if (alt_rp_path.empty()) {
+                        loaded_REFPROP = ::load_REFPROP(err, refpropPath, "");
+                    } else {
+                        loaded_REFPROP = ::load_REFPROP(err, alt_rp_path, "");
+                    }
                 }
             }
 
@@ -238,6 +269,7 @@ bool REFPROPMixtureBackend::REFPROP_supported() {
                 printf("add location of REFPROP to the PATH environment variable or your library path.\n\n");
                 printf("In case you do not use Windows, have a look at https://github.com/jowr/librefprop.so \n");
                 printf("to find instructions on how to compile your own version of the REFPROP library.\n\n");
+                printf("COOLPROP_REFPROP_ROOT: %s\n", (root) ? root.value().c_str() : "?");
                 printf("ALTERNATIVE_REFPROP_PATH: %s\n", alt_rp_path.c_str());
                 printf("ERROR: %s\n", err.c_str());
                 _REFPROP_supported = false;
@@ -1131,7 +1163,7 @@ void REFPROPMixtureBackend::calc_phase_envelope(const std::string& type) {
     SPLNVALdll(&isp, &iderv, &c, &rhoymin, &ierr, herr, errormessagelength);
     iderv = -2;
     SPLNVALdll(&isp, &iderv, &c, &rhoymax, &ierr, herr, errormessagelength);
-    int nc = this->Ncomp;
+    int nc = static_cast<int>(this->Ncomp);
     double ratio = pow(rhoymax / rhoymin, 1 / double(N));
     for (double rho_molL = rhoymin; rho_molL < rhoymax; rho_molL *= ratio) {
         double y;
@@ -1418,28 +1450,28 @@ void REFPROPMixtureBackend::update(CoolProp::input_pairs input_pair, double valu
         case DmolarUmolar_INPUTS: {
             // Unit conversion for REFPROP
             _rhomolar = value1;
-            rho_mol_L = 0.001 * value1;
-            emol = value2;  // Want rho in [mol/L] in REFPROP
+            rho_mol_L = 0.001 * value1;  // Want rho in [mol/L] in REFPROP
+            emol = value2;               // Want e in J/mol in REFPROP
 
             // Use flash routine to find properties
             // from REFPROP: subroutine DEFLSH (D,e,z,t,p,Dl,Dv,x,y,q,h,s,cv,cp,w,ierr,herr)
             DEFLSHdll(&rho_mol_L, &emol, &(mole_fractions[0]), &_T, &p_kPa, &rhoLmol_L, &rhoVmol_L, &(mole_fractions_liq[0]),
                       &(mole_fractions_vap[0]),  // Saturation terms
-                      &q, &hmol, &hmol, &cvmol, &cpmol, &w, &ierr, herr, errormessagelength);
+                      &q, &hmol, &smol, &cvmol, &cpmol, &w, &ierr, herr, errormessagelength);
             if (static_cast<int>(ierr) > get_config_int(REFPROP_ERROR_THRESHOLD)) {
                 throw ValueError(format("DmolarUmolar: %s", herr).c_str());
             }  // TODO: else if (ierr < 0) {set_warning(format("%s",herr).c_str());}
 
             // Set all cache values that can be set with unit conversion to SI
             _p = p_kPa * 1000;
-            if (0) _rhoLmolar = rhoLmol_L * 1000;  // 1000 for conversion from mol/L to mol/m3
-            _rhoVmolar = rhoVmol_L * 1000;         // 1000 for conversion from mol/L to mol/m3
+            _rhoLmolar = rhoLmol_L * 1000;  // 1000 for conversion from mol/L to mol/m3
+            _rhoVmolar = rhoVmol_L * 1000;  // 1000 for conversion from mol/L to mol/m3
             break;
         }
         case DmassUmass_INPUTS: {
             // Call again, but this time with molar units
             // D: [kg/m^3] / [kg/mol] -> [mol/m^3]
-            // U: [J/mol] * [kg/mol] -> [J/mol]
+            // U: [J/kg] * [kg/mol] -> [J/mol]
             update(DmolarUmolar_INPUTS, value1 / (double)_molar_mass, value2 * (double)_molar_mass);
             return;
         }
@@ -1682,7 +1714,7 @@ void REFPROPMixtureBackend::update(CoolProp::input_pairs input_pair, double valu
             // Set all cache values that can be set with unit conversion to SI
             _p = p_kPa * 1000;                     // 1000 for conversion from kPa to Pa
             _rhomolar = rho_mol_L * 1000;          // 1000 for conversion from mol/L to mol/m3
-            if (0) _rhoLmolar = rhoLmol_L * 1000;  // 1000 for conversion from mol/L to mol/m3
+            _rhoLmolar = rhoLmol_L * 1000;         // 1000 for conversion from mol/L to mol/m3
             _rhoVmolar = rhoVmol_L * 1000;         // 1000 for conversion from mol/L to mol/m3
             break;
         }

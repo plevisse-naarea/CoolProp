@@ -80,6 +80,7 @@ inline void __assert(const char* error) {
         double    update_DP(double val_1, double val_2);
         double    update_DH(double val_1, double val_2);
 
+        double drho_dh();
         double  T();
         double  h();
         double  P();

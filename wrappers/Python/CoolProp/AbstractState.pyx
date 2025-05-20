@@ -91,6 +91,10 @@ cdef class AbstractState:
         """ Get a string interaction parameter - wrapper of c++ function :cpapi:`CoolProp::AbstractState::get_binary_interaction_string` """
         return self.thisptr.get_binary_interaction_string(CAS1, CAS2, parameter)
 
+    cpdef set_cubic_alpha_C(self, size_t i, string parameter, double c1, double c2, double c3):
+        """ Set alpha function (MC or Twu) and fluid specific parameters - wrapper of c++ function :cpapi:`CoolProp::AbstractCubicBackend::set_cubic_alpha_C` """
+        self.thisptr.set_cubic_alpha_C(i, parameter, c1, c2, c3)
+
     cpdef set_fluid_parameter_double(self, size_t i, string parameter, double val):
         """ Set a fluid parameter that is a double-precision number - wrapper of c++ function :cpapi:`CoolProp::AbstractState::set_fluid_parameter_double` """
         self.thisptr.set_fluid_parameter_double(i, parameter, val)
@@ -102,6 +106,9 @@ cdef class AbstractState:
     cpdef update(self, constants_header.input_pairs ipair, double Value1, double Value2):
         """ Update function - wrapper of c++ function :cpapi:`CoolProp::AbstractState::update` """
         self.thisptr.update(ipair, Value1, Value2)
+    cpdef update_QT_pure_superanc(self, double Q, double T):
+        """ Update function - wrapper of c++ function :cpapi:`CoolProp::AbstractState::update` """
+        self.thisptr.update_QT_pure_superanc(Q, T)
     cpdef update_with_guesses(self, constants_header.input_pairs ipair, double Value1, double Value2, PyGuessesStructure guesses):
         """ Update function - wrapper of c++ function :cpapi:`CoolProp::AbstractState::update` """
         cdef cAbstractState.GuessesStructure _guesses

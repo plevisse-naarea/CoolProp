@@ -47,6 +47,7 @@ cdef class PySpinodalData:
 cdef class AbstractState:
     cdef cAbstractState.AbstractState *thisptr     # hold a C++ instance which we're wrapping
     cpdef update(self, constants_header.input_pairs iInput1, double Value1, double Value2)
+    cpdef update_QT_pure_superanc(self, double Q, double T)
     cpdef update_with_guesses(self, constants_header.input_pairs iInput1, double Value1, double Value2, PyGuessesStructure guesses)
     cpdef set_mole_fractions(self, vector[double] z)
     cpdef set_mass_fractions(self, vector[double] z)
@@ -62,6 +63,7 @@ cdef class AbstractState:
     cpdef backend_name(self)
     cpdef fluid_names(self)
     cpdef fluid_param_string(self, string key)
+    cpdef set_cubic_alpha_C(self, size_t i, string parameter, double c1, double c2, double c3)
     cpdef set_fluid_parameter_double(self, size_t i, string parameter, double value)
     cpdef double get_fluid_parameter_double(self, size_t i, string parameter) except *
     cpdef change_EOS(self, size_t, string)

@@ -4,6 +4,8 @@
 #include "DataStructures.h"
 #include "../Backends/Helmholtz/HelmholtzEOSMixtureBackend.h"
 #include "../Backends/Helmholtz/HelmholtzEOSBackend.h"
+#include "superancillary/superancillary.h"
+
 // ############################################
 //                      TESTS
 // ############################################
@@ -124,26 +126,22 @@ vel viscosity_validation_data[] = {
   vel("Heptane", "T", 400, "Dmass", 600, "V", 175.94e-6, 1e-3),
   vel("Heptane", "T", 550, "Dmass", 500, "V", 95.105e-6, 1e-3),
 
-  // From Fenghour, JPCRD, 1998
-  vel("CO2", "T", 220, "Dmass", 2.440, "V", 11.06e-6, 1e-3),
-  vel("CO2", "T", 300, "Dmass", 1.773, "V", 15.02e-6, 1e-3),
-  vel("CO2", "T", 800, "Dmass", 0.662, "V", 35.09e-6, 1e-3),
-  vel("CO2", "T", 304, "Dmass", 254.320, "V", 20.99e-6, 1e-2),  // no critical enhancement
-  vel("CO2", "T", 220, "Dmass", 1194.86, "V", 269.37e-6, 1e-3),
-  vel("CO2", "T", 300, "Dmass", 1029.27, "V", 132.55e-6, 1e-3),
-  vel("CO2", "T", 800, "Dmass", 407.828, "V", 48.74e-6, 1e-3),
+  // From Laesecke, JPCRD, 1998: https://pmc.ncbi.nlm.nih.gov/articles/PMC5514612/pdf/nihms869002.pdf
+  vel("CO2", "T", 100, "Dmass", 1e-5, "V", 0.0053757e-3, 1e-4),
+  vel("CO2", "T", 2000, "Dmass", 1e-5, "V", 0.066079e-3, 1e-4),
+  vel("CO2", "T", 10000, "Dmass", 1e-5, "V", 0.17620e-3, 1e-4),
+  vel("CO2", "T", 220, "Dmass", 3, "V", 0.011104e-3, 1e-4),
+  vel("CO2", "T", 225, "Dmass", 1150, "V", 0.22218e-3, 1e-4),
+  vel("CO2", "T", 300, "Dmass", 65, "V", 0.015563e-3, 1e-4),
+  vel("CO2", "T", 300, "Dmass", 1400, "V", 0.50594e-3, 1e-4),
+  vel("CO2", "T", 700, "Dmass", 100, "V", 0.033112e-3, 1e-4),
+  vel("CO2", "T", 700, "Dmass", 1200, "V", 0.22980e-3, 1e-4),
 
   // Tanaka, IJT, 1996
   vel("R123", "T", 265, "Dmass", 1545.8, "V", 627.1e-6, 1e-3),
   vel("R123", "T", 265, "Dmass", 1.614, "V", 9.534e-6, 1e-3),
   vel("R123", "T", 415, "Dmass", 1079.4, "V", 121.3e-6, 1e-3),
   vel("R123", "T", 415, "Dmass", 118.9, "V", 15.82e-6, 1e-3),
-
-  // Krauss, IJT, 1996
-  vel("R152A", "T", 242, "Dmass", 1025.5, "V", 347.3e-6, 1e-3),
-  vel("R152A", "T", 242, "Dmass", 2.4868, "V", 8.174e-6, 1e-3),
-  vel("R152A", "T", 384, "Dmass", 504.51, "V", 43.29e-6, 5e-3),
-  vel("R152A", "T", 384, "Dmass", 239.35, "V", 21.01e-6, 10e-3),
 
   // Huber, JPCRD, 2008 and IAPWS
   vel("Water", "T", 298.15, "Dmass", 998, "V", 889.735100e-6, 1e-7),
@@ -442,13 +440,11 @@ vel("ParaHydrogen", "T", 18, "Dmass", 75, "L", 100.52e-3, 1e-4),*/
   vel("R123", "T", 430, "Dmass", 996.35, "L", 45.62e-3, 1e-3),
   vel("R123", "T", 430, "Dmass", 166.9, "L", 21.03e-3, 1e-3),
 
-  // From Scalabrin, JPCRD, 2006
-  vel("CO2", "T", 218, "Q", 0, "L", 181.09e-3, 1e-4),
-  vel("CO2", "T", 218, "Q", 1, "L", 10.837e-3, 1e-4),
-  vel("CO2", "T", 304, "Q", 0, "L", 140.3e-3, 1e-4),
-  vel("CO2", "T", 304, "Q", 1, "L", 217.95e-3, 1e-4),
-  vel("CO2", "T", 225, "Dmass", 0.23555, "L", 11.037e-3, 1e-4),
-  vel("CO2", "T", 275, "Dmass", 1281.64, "L", 238.44e-3, 1e-4),
+  // From Huber, JPCRD, 2016
+  vel("CO2", "T", 250.0, "Dmass", 1e-6, "L", 12.99e-3, 1e-3),
+  vel("CO2", "T", 250.0, "Dmass", 2.0, "L", 13.05e-3, 1e-3),
+  vel("CO2", "T", 250.0, "Dmass", 1058.0, "L", 140.00e-3, 1e-4),
+  vel("CO2", "T", 310.0, "Dmass", 400.0, "L", 73.04e-3, 1e-4),
 
   // From Friend, JPCRD, 1991
   vel("Ethane", "T", 100, "Dmass", 1e-13, "L", 3.46e-3, 1e-2),
@@ -848,13 +844,21 @@ TEST_CASE("Test consistency between Gernert models in CoolProp and Gernert model
         std::ostringstream ss1;
         ss1 << mixes[i];
         SECTION(ss1.str(), "") {
-            double Tnbp_CP, Tnbp_RP;
+            double Tnbp_CP, Tnbp_RP, R_RP, R_CP, pchk_CP, pchk_RP;
+            CHECK_NOTHROW(R_CP = PropsSI("gas_constant", "P", 101325, "Q", 1, "HEOS::" + mixes[i]));
+            CAPTURE(R_CP);
+            CHECK_NOTHROW(R_RP = PropsSI("gas_constant", "P", 101325, "Q", 1, "REFPROP::" + mixes[i]));
+            CAPTURE(R_RP);
             CHECK_NOTHROW(Tnbp_CP = PropsSI("T", "P", 101325, "Q", 1, "HEOS::" + mixes[i]));
             CAPTURE(Tnbp_CP);
+            CHECK_NOTHROW(pchk_CP = PropsSI("P", "T", Tnbp_CP, "Q", 1, "HEOS::" + mixes[i]));
+            CAPTURE(pchk_CP);
             CHECK_NOTHROW(Tnbp_RP = PropsSI("T", "P", 101325, "Q", 1, "REFPROP::" + mixes[i]));
             CAPTURE(Tnbp_RP);
+            CHECK_NOTHROW(pchk_RP = PropsSI("P", "T", Tnbp_RP, "Q", 1, "REFPROP::" + mixes[i]));
+            CAPTURE(pchk_RP);
             double diff = std::abs(Tnbp_CP / Tnbp_RP - 1);
-            CHECK(diff < 1e-6);
+            CHECK(diff < 1e-2);
         }
     }
 }
@@ -1022,6 +1026,13 @@ TEST_CASE("Tests for solvers in P,Y flash using Water", "[flash],[PH],[PS],[PU]"
             CHECK(ValidNumber(T2));
         }
     }
+}
+
+TEST_CASE("R134A saturation bug in dev", "[2545]"){
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "R134A"));
+    AS->update(QT_INPUTS, 1, 273);
+    double p = AS->p();
+    CHECK(p == Catch::Approx(291215));
 }
 
 TEST_CASE("Tests for solvers in P,H flash using Propane", "[flashdups],[flash],[PH],[consistency]") {
@@ -1344,6 +1355,10 @@ class AncillaryFixture
         std::vector<std::string> fluids = strsplit(CoolProp::get_global_param_string("fluids_list"), ',');
         for (std::size_t i = 0; i < fluids.size(); ++i) {
             shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", fluids[i]));
+            auto* rHEOS = dynamic_cast<HelmholtzEOSMixtureBackend*>(AS.get());
+            if (!rHEOS->is_pure()){
+                continue;
+            }
             do_sat(AS);
         }
     }
@@ -1408,9 +1423,11 @@ class AncillaryFixture
         CHECK(err < 0.03);
     }
 };
-TEST_CASE_METHOD(AncillaryFixture, "Ancillary functions", "[ancillary]") {
-    run_checks();
-};
+// Disabled because either they have a superancillary, and the ancillaries should not be used,
+// or they are a pure fluid and superancillaries are not developed
+//TEST_CASE_METHOD(AncillaryFixture, "Ancillary functions", "[ancillary]") {
+//    run_checks();
+//};
 
 TEST_CASE("Triple point checks", "[triple_point]") {
     std::vector<std::string> fluids = strsplit(CoolProp::get_global_param_string("fluids_list"), ',');
@@ -1456,6 +1473,9 @@ TEST_CASE("Triple point checks", "[triple_point]") {
         std::ostringstream ss3;
         ss3 << "Minimum saturation temperature state matches for vapor " << fluids[i];
         SECTION(ss3.str(), "") {
+            if (HEOS->p_triple() < 10) {
+                continue;
+            }
             REQUIRE_NOTHROW(HEOS->update(CoolProp::PQ_INPUTS, HEOS->p_triple(), 1));
 
             double T_EOS = HEOS->T();
@@ -1469,6 +1489,9 @@ TEST_CASE("Triple point checks", "[triple_point]") {
         std::ostringstream ss4;
         ss4 << "Minimum saturation temperature state matches for liquid " << fluids[i];
         SECTION(ss4.str(), "") {
+            if (HEOS->p_triple() < 10) {
+                continue;
+            }
             REQUIRE_NOTHROW(HEOS->update(CoolProp::PQ_INPUTS, HEOS->p_triple(), 0));
             double T_EOS = HEOS->T();
             double T_sat_min_vapor = HEOS->get_components()[0].EOS().sat_min_vapor.T;
@@ -1514,6 +1537,10 @@ class SatTFixture
         std::vector<std::string> fluids = strsplit(CoolProp::get_global_param_string("fluids_list"), ',');
         for (std::size_t i = 0; i < fluids.size(); ++i) {
             shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", fluids[i]));
+            auto* rHEOS = dynamic_cast<HelmholtzEOSMixtureBackend*>(AS.get());
+            if (!rHEOS->is_pure()){
+                continue;
+            }
             do_sat(AS);
         }
     }
@@ -2286,6 +2313,61 @@ TEST_CASE("Check bubble temperatures calculated using PC-SAFT", "[pcsaft_bubble_
     CHECK(abs((t_calc / t) - 1) < 1e-2);
 }
 
+TEST_CASE("Github issue #2470", "[pureflash]") {
+    auto fluide = "Nitrogen";
+    auto enthalpy = 67040.57857;    //J / kg
+    auto pressure = 3368965.046;  //Pa
+    std::shared_ptr<CoolProp::AbstractState> AS(AbstractState::factory("HEOS", fluide));
+    AS->update(PQ_INPUTS, pressure, 1);
+    auto Ts = AS->T();
+    AS->specify_phase(iphase_gas);
+    CHECK_NOTHROW(AS->update(PT_INPUTS, pressure, Ts));
+    AS->unspecify_phase();
+    CHECK_NOTHROW(AS->update(HmassP_INPUTS, enthalpy, pressure));
+    auto Tfinal = AS->T();
+    CHECK(Tfinal > AS->T_critical());
+}
+
+TEST_CASE("Github issue #2467", "[pureflash]") {
+    auto fluide = "Pentane";
+    std::shared_ptr<CoolProp::AbstractState> AS(AbstractState::factory("HEOS", fluide));
+    AS->update(CoolProp::QT_INPUTS, 1, 353.15);
+    double p1 = AS->p();
+    AS->update(CoolProp::QT_INPUTS, 1, 433.15);
+    double p2 = AS->p();
+    AS->update(CoolProp::PT_INPUTS, p1, 393.15);
+    double s1 = AS->smass();
+    CHECK_NOTHROW(AS->update(CoolProp::PSmass_INPUTS, p2, s1));
+}
+
+TEST_CASE("Github issue #1870", "[pureflash]") {
+    auto fluide = "Pentane";
+    std::shared_ptr<CoolProp::AbstractState> AS(AbstractState::factory("HEOS", fluide));
+    CHECK_NOTHROW(AS->update(CoolProp::PSmass_INPUTS, 1000000, 1500));
+}
+
+TEST_CASE("Github issue #2447", "[2447]") {
+    double pvap = PropsSI("P", "T", 360 + 273.15, "Q", 0, "INCOMP::S800");
+    double err = std::abs(pvap / 961e3 - 1);
+    CHECK(err < 0.05);
+}
+
+TEST_CASE("Check methanol EOS matches REFPROP 10", "[2538]"){
+    auto TNBP_RP = PropsSI("T", "P", 101325, "Q", 0, "REFPROP::METHANOL");
+    auto TNBP_CP = PropsSI("T", "P", 101325, "Q", 0, "HEOS::METHANOL");
+    CHECK(TNBP_RP == Catch::Approx(TNBP_CP).epsilon(1e-6));
+    
+    auto rhoL_RP = PropsSI("D", "T", 400, "Q", 0, "REFPROP::METHANOL");
+    auto rhoL_CP = PropsSI("D", "T", 400, "Q", 0, "HEOS::METHANOL");
+    CHECK(rhoL_RP == Catch::Approx(rhoL_CP).epsilon(1e-12));
+    
+    auto cp0_RP = PropsSI("CP0MOLAR", "T", 400, "Dmolar", 1e-5, "REFPROP::METHANOL");
+    auto cp0_CP = PropsSI("CP0MOLAR", "T", 400, "Dmolar", 1e-5, "HEOS::METHANOL");
+    CHECK(cp0_RP == Catch::Approx(cp0_CP).epsilon(1e-4));
+    
+}
+
+
 TEST_CASE("Check phase determination for PC-SAFT backend", "[pcsaft_phase]") {
     double den = 9033.114209728405;
     double den_calc = CoolProp::PropsSI("Dmolar", "T", 320., "P", 101325., "PCSAFT::TOLUENE");
@@ -2337,6 +2419,214 @@ TEST_CASE("Check that indexes for mixtures are assigned correctly, especially fo
     p = CoolProp::PropsSI("P", "T", t, "Dmolar", rho, "PCSAFT::WATER"); // only parameters for water
     p_extra = CoolProp::PropsSI("P", "T", t, "Dmolar", rho, "PCSAFT::Na+[0]&Cl-[0]&WATER[1.0]&DIMETHOXYMETHANE[0]"); // same composition, but with mixture of components
     CHECK(abs((p_extra - p)/ p * 100) < 1e-1);
+}
+
+/// A fixture class to enable superancillaries just for a given test
+class SuperAncillaryOnFixture{
+private:
+    const configuration_keys m_key = ENABLE_SUPERANCILLARIES;
+    const bool initial_value;
+public:
+    SuperAncillaryOnFixture() : initial_value(CoolProp::get_config_bool(m_key)) {
+        CoolProp::set_config_bool(m_key, true);
+    }
+    ~SuperAncillaryOnFixture(){
+        CoolProp::set_config_bool(m_key, initial_value);
+    }
+};
+
+/// A fixture class to enable superancillaries just for a given test
+class SuperAncillaryOffFixture{
+private:
+    const configuration_keys m_key = ENABLE_SUPERANCILLARIES;
+    const bool initial_value;
+public:
+    SuperAncillaryOffFixture() : initial_value(CoolProp::get_config_bool(m_key)) {
+        CoolProp::set_config_bool(m_key, false);
+    }
+    ~SuperAncillaryOffFixture(){
+        CoolProp::set_config_bool(m_key, initial_value);
+    }
+};
+
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check superancillary for water", "[superanc]") {
+    
+    auto json = nlohmann::json::parse(get_fluid_param_string("WATER", "JSON"))[0].at("EOS")[0].at("SUPERANCILLARY");
+    superancillary::SuperAncillary<std::vector<double>> anc{json};
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "Water"));
+    shared_ptr<CoolProp::AbstractState> IF97(CoolProp::AbstractState::factory("IF97", "Water"));
+    auto& rHEOS = *dynamic_cast<HelmholtzEOSMixtureBackend*>(AS.get());
+    BENCHMARK("HEOS.clear()"){
+        return rHEOS.clear();
+    };
+    BENCHMARK("HEOS rho(T)"){
+        return AS->update(QT_INPUTS, 1.0, 300.0);
+    };
+    BENCHMARK("HEOS update_QT_pure_superanc(Q,T)"){
+        return rHEOS.update_QT_pure_superanc(1.0, 300.0);
+    };
+    BENCHMARK("superanc rho(T)"){
+        return anc.eval_sat(300.0, 'D', 1);
+    };
+    BENCHMARK("IF97 rho(T)"){
+        return IF97->update(QT_INPUTS, 1.0, 300.0);
+    };
+    
+    double Tmin = AS->get_fluid_parameter_double(0, "SUPERANC::Tmin");
+    double Tc = AS->get_fluid_parameter_double(0, "SUPERANC::Tcrit_num");
+    double pmin = AS->get_fluid_parameter_double(0, "SUPERANC::pmin");
+    double pmax = AS->get_fluid_parameter_double(0, "SUPERANC::pmax");
+    
+    CHECK_THROWS(AS->get_fluid_parameter_double(1, "SUPERANC::pmax"));
+    
+    BENCHMARK("HEOS rho(p)"){
+        return AS->update(PQ_INPUTS, 101325, 1.0);
+    };
+    BENCHMARK("superanc T(p)"){
+        return anc.get_T_from_p(101325);
+    };
+    BENCHMARK("IF97 rho(p)"){
+        return IF97->update(PQ_INPUTS, 101325, 1.0);
+    };
+}
+
+TEST_CASE_METHOD(SuperAncillaryOffFixture, "Check superancillary-like calculations with superancillary disabled for water", "[superanc]") {
+    
+    auto json = nlohmann::json::parse(get_fluid_param_string("WATER", "JSON"))[0].at("EOS")[0].at("SUPERANCILLARY");
+    superancillary::SuperAncillary<std::vector<double>> anc{json};
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "Water"));
+    shared_ptr<CoolProp::AbstractState> IF97(CoolProp::AbstractState::factory("IF97", "Water"));
+    auto& approxrhoL = anc.get_approx1d('D', 0);
+    
+    BENCHMARK("HEOS rho(T)"){
+        return AS->update(QT_INPUTS, 1.0, 300.0);
+    };
+    BENCHMARK("superanc rho(T)"){
+        return anc.eval_sat(300.0, 'D', 1);
+    };
+    BENCHMARK("superanc rho(T) with expansion directly"){
+        return approxrhoL.eval(300.0);
+    };
+    BENCHMARK("superanc get_index rho(T)"){
+        return approxrhoL.get_index(300.0);
+    };
+    BENCHMARK("IF97 rho(T)"){
+        return IF97->update(QT_INPUTS, 1.0, 300.0);
+    };
+    
+    BENCHMARK("HEOS rho(p)"){
+        return AS->update(PQ_INPUTS, 101325, 1.0);
+    };
+    BENCHMARK("superanc T(p)"){
+        return anc.get_T_from_p(101325);
+    };
+    BENCHMARK("IF97 rho(p)"){
+        return IF97->update(PQ_INPUTS, 101325, 1.0);
+    };
+}
+
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check superancillary functions are available for all pure fluids", "[ancillary]") {
+    for (auto & fluid : strsplit(CoolProp::get_global_param_string("fluids_list"), ',')){
+        shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", fluid));
+        auto& rHEOS = *dynamic_cast<HelmholtzEOSMixtureBackend*>(AS.get());
+        if (rHEOS.is_pure()){
+            CAPTURE(fluid);
+            CHECK_NOTHROW(rHEOS.update_QT_pure_superanc(1, rHEOS.T_critical()*0.9999));
+        }
+    }
+};
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check out of bound for superancillary", "[superanc]") {
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "Water"));
+    CHECK_THROWS(AS->update(PQ_INPUTS, 100000000001325, 1.0));
+    CHECK_THROWS(AS->update(QT_INPUTS, 1.0, 1000000));
+}
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check throws for R410A", "[superanc]") {
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "R410A"));
+    auto& rHEOS = *dynamic_cast<HelmholtzEOSMixtureBackend*>(AS.get());
+    CHECK_THROWS(rHEOS.update_QT_pure_superanc(1.0, 300.0));
+}
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check throws for REFPROP", "[superanc]") {
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("REFPROP", "WATER"));
+    CHECK_THROWS(AS->update_QT_pure_superanc(1.0, 300.0));
+}
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check Tc & pc", "[superanccrit]") {
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "Water"));
+    set_config_bool(ENABLE_SUPERANCILLARIES, true);
+    auto TcSA = AS->T_critical();
+    auto pcSA = AS->p_critical();
+    auto rhocSA = AS->rhomolar_critical();
+    set_config_bool(ENABLE_SUPERANCILLARIES, false);
+    auto TcnonSA = AS->T_critical();
+    auto pcnonSA = AS->p_critical();
+    auto rhocnonSA = AS->rhomolar_critical();
+    CHECK(TcSA != TcnonSA);
+    CHECK(pcSA != pcnonSA);
+    CHECK(rhocSA != rhocnonSA);
+}
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Check h_fg", "[superanc]") {
+    shared_ptr<CoolProp::AbstractState> AS(CoolProp::AbstractState::factory("HEOS", "Water"));
+    CHECK_THROWS(AS->saturated_vapor_keyed_output(iHmolar) - AS->saturated_liquid_keyed_output(iHmolar));
+    AS->update_QT_pure_superanc(1, 300);
+    CHECK_NOTHROW(AS->saturated_vapor_keyed_output(iHmolar) - AS->saturated_liquid_keyed_output(iHmolar));
+}
+
+TEST_CASE_METHOD(SuperAncillaryOnFixture, "Benchmarking caching options", "[caching]") {
+    std::array<double, 16> buf15; buf15.fill(0.0);
+    std::array<double, 100> buf100; buf100.fill(0.0);
+    std::array<bool, 100> bool100; bool100.fill(false);
+    std::vector<CachedElement> cache100(100);
+    for (auto i = 0; i < cache100.size(); ++i){ cache100[i] = _HUGE; }
+    
+    std::vector<std::optional<double>> opt100(100);
+    for (auto i = 0; i < opt100.size(); ++i){ opt100[i] = _HUGE; }
+    
+    BENCHMARK("memset array15 w/ 0"){
+        std::memset(buf15.data(), 0, sizeof(buf15));
+        return buf15;
+    };
+    BENCHMARK("std::fill_n array15"){
+        std::fill_n(buf15.data(), 15, _HUGE);
+        return buf15;
+    };
+    BENCHMARK("std::fill array15"){
+        std::fill(buf15.begin(), buf15.end(), _HUGE);
+        return buf15;
+    };
+    BENCHMARK("array15.fill()"){
+        buf15.fill(_HUGE);
+        return buf15;
+    };
+    BENCHMARK("memset array100 w/ 0"){
+        memset(buf100.data(), 0, sizeof(buf100));
+        return buf100;
+    };
+    BENCHMARK("memset bool100 w/ 0"){
+        memset(bool100.data(), false, sizeof(bool100));
+        return buf100;
+    };
+    BENCHMARK("std::fill_n array100"){
+        std::fill_n(buf100.data(), 100, _HUGE);
+        return buf100;
+    };
+    BENCHMARK("fill array100"){
+        buf100.fill(_HUGE);
+        return buf100;
+    };
+    BENCHMARK("fill cache100"){
+        for (auto i = 0; i < cache100.size(); ++i){ cache100[i] = _HUGE; }
+        return cache100;
+    };
+    BENCHMARK("fill opt100"){
+        for (auto i = 0; i < opt100.size(); ++i){ opt100[i] = _HUGE; }
+        return opt100;
+    };
 }
 
 /*

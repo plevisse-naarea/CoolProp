@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 2.8.11)
+cmake_minimum_required(VERSION 3.12)
 
 include(CheckIncludeFileCXX)
 
@@ -76,7 +76,43 @@ option(COOLPROP_NO_EXAMPLES
 
 # Force C++11 since lambdas are used in CPStrings.h
 # In the future, we may want to force C++14 since std::make_unique is used in DataStructures.cpp
-set(CMAKE_CXX_STANDARD 11)
+set(CMAKE_CXX_STANDARD 17)
+
+
+# Define -DCOOLPROP_ASAN=ON to enable the option of using address sanitizer of clang
+if (COOLPROP_ASAN)
+
+  # https://stackoverflow.com/a/64294837 (CC BY-SA 4.0)
+  if(isMultiConfig)
+      if(NOT "Asan" IN_LIST CMAKE_CONFIGURATION_TYPES)
+          list(APPEND CMAKE_CONFIGURATION_TYPES Asan)
+      endif()
+  else()
+      set(allowedBuildTypes Asan Debug Release RelWithDebInfo MinSizeRel)
+      set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS "${allowedBuildTypes}")
+
+      if(CMAKE_BUILD_TYPE AND NOT CMAKE_BUILD_TYPE IN_LIST allowedBuildTypes)
+          message(FATAL_ERROR "Invalid build type: ${CMAKE_BUILD_TYPE}")
+      endif()
+  endif()
+
+  set(CMAKE_C_FLAGS_ASAN
+      "${CMAKE_C_FLAGS_RelWithDebInfo} -fsanitize=address -fno-omit-frame-pointer" CACHE STRING
+      "Flags used by the C compiler for Asan build type or configuration." FORCE)
+
+  set(CMAKE_CXX_FLAGS_ASAN
+      "${CMAKE_CXX_FLAGS_RelWithDebInfo} -fsanitize=address -fno-omit-frame-pointer" CACHE STRING
+      "Flags used by the C++ compiler for Asan build type or configuration." FORCE)
+
+  set(CMAKE_EXE_LINKER_FLAGS_ASAN
+      "${CMAKE_EXE_LINKER_FLAGS_RelWithDebInfo} -fsanitize=address" CACHE STRING
+      "Linker flags to be used to create executables for Asan build type." FORCE)
+
+  set(CMAKE_SHARED_LINKER_FLAGS_ASAN
+      "${CMAKE_SHARED_LINKER_FLAGS_RelWithDebInfo} -fsanitize=address" CACHE STRING
+      "Linker lags to be used to create shared libraries for Asan build type." FORCE)
+
+endif()
 
 # see
 # https://stackoverflow.com/questions/52509602/cant-compile-c-program-on-a-mac-after-upgrade-to-mojave
@@ -148,7 +184,7 @@ project(${project_name})
 
 # Project version
 set(COOLPROP_VERSION_MAJOR 6)
-set(COOLPROP_VERSION_MINOR 6)
+set(COOLPROP_VERSION_MINOR 8)
 set(COOLPROP_VERSION_PATCH 1)
 set(COOLPROP_VERSION_REVISION dev)
 set(COOLPROP_VERSION
@@ -246,6 +282,9 @@ set(COOLPROP_ENABLED_BACKENDS
 # Get everything in the src/ directory (always), but not recursive
 file(GLOB APP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
 
+# Add the miniz source file
+list(APPEND APP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/externals/miniz-3.0.2/miniz.c")
+
 # For each enabled backend, grab its files
 foreach(backend ${COOLPROP_ENABLED_BACKENDS})
   file(GLOB_RECURSE BACKEND_SOURCES
@@ -266,11 +305,25 @@ list(APPEND APP_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/externals/Eigen")
 list(APPEND APP_INCLUDE_DIRS
      "${CMAKE_CURRENT_SOURCE_DIR}/externals/msgpack-c/include")
 list(APPEND APP_INCLUDE_DIRS
+     "${CMAKE_CURRENT_SOURCE_DIR}/externals/miniz-3.0.2")
+     list(APPEND APP_INCLUDE_DIRS
+     "${CMAKE_CURRENT_SOURCE_DIR}/externals/nlohmann-json")
+list(APPEND APP_INCLUDE_DIRS
+     "${CMAKE_CURRENT_SOURCE_DIR}/externals/incbin")
+list(APPEND APP_INCLUDE_DIRS
+     "${CMAKE_CURRENT_SOURCE_DIR}/dev")
+list(APPEND APP_INCLUDE_DIRS
      "${CMAKE_CURRENT_SOURCE_DIR}/boost_CoolProp")
 list(APPEND APP_INCLUDE_DIRS
      "${CMAKE_CURRENT_SOURCE_DIR}/externals/fmtlib/include")
 list(APPEND APP_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/externals/fmtlib"
 )# should be deprecated
+
+if (MSVC)
+  # fmtlib requires that the utf-8 support be compiled in
+  # TODO: add the fmt target from fmtlib directly which does this 
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /utf-8 -D_CRT_SECURE_NO_WARNINGS")
+endif()
 list(APPEND APP_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/include")
 list(APPEND APP_INCLUDE_DIRS "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
@@ -308,25 +361,10 @@ set(COOLPROP_INCLUDE_DIRECTORIES
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
                       "${CMAKE_CURRENT_SOURCE_DIR}/dev/cmake/Modules/")
 
-set(Python_ADDITIONAL_VERSIONS 2.7 2.6 2.5 2.4)
-find_package(PythonInterp 2.7)
-if(NOT PYTHON_EXECUTABLE)
-  message(STATUS "Looking for Python")
-  find_package(Python COMPONENTS Interpreter)
-endif()
-if(NOT PYTHON_EXECUTABLE)
-  message(STATUS "Looking for Python2")
-  find_package(Python2 COMPONENTS Interpreter)
-  if(Python2_Interpreter_FOUND)
-    set(PYTHON_EXECUTABLE ${Python2_EXECUTABLE})
-  endif()
-endif()
-if(NOT PYTHON_EXECUTABLE)
-  message(STATUS "Looking for Python3")
-  find_package(Python3 COMPONENTS Interpreter)
-  if(Python3_Interpreter_FOUND)
-    set(PYTHON_EXECUTABLE ${Python3_EXECUTABLE})
-  endif()
+message(STATUS "Looking for Python")
+find_package(Python COMPONENTS Interpreter)
+if(Python_Interpreter_FOUND)
+	set(PYTHON_EXECUTABLE ${Python_EXECUTABLE})
 endif()
 if(NOT PYTHON_EXECUTABLE)
   message(WARNING "Could not find Python, be prepared for errors.")
@@ -1238,12 +1276,16 @@ if(COOLPROP_OCTAVE_MODULE)
   set(OCTAVE_WRAP_INCLUDE_DIRS ${INCLUDE_DIR})
   foreach(ITR ${OCTAVE_INCLUDE_DIRS})
     list(APPEND OCTAVE_WRAP_INCLUDE_DIRS ${ITR})
+    # https://stackoverflow.com/questions/7035734/how-do-i-get-the-parent-directory-path-of-a-path-in-cmake
+    get_filename_component(PARENT_DIR ${ITR} DIRECTORY)
+    list(APPEND OCTAVE_WRAP_INCLUDE_DIRS ${PARENT_DIR})
+    message(STATUS "PARENT_DIR: ${PARENT_DIR}")
   endforeach()
-  include_directories(${OCTAVE_INCLUDE_DIRS})
+  include_directories(${OCTAVE_WRAP_INCLUDE_DIRS})
+  message(STATUS "OCTAVE_WRAP_INCLUDE_DIRS: ${OCTAVE_WRAP_INCLUDE_DIRS}")
 
+  # Disable internal error catching and allow swig to do the error catching itself
   add_definitions(-DNO_ERROR_CATCHING)
-
-  #disable internal error catching and allow swig to do the error catching itself
 
   set(I_FILE "${CMAKE_CURRENT_SOURCE_DIR}/src/CoolProp.i")
 
@@ -1252,7 +1294,11 @@ if(COOLPROP_OCTAVE_MODULE)
   set_source_files_properties(${I_FILE} PROPERTIES CPLUSPLUS ON)
 
   set(SWIG_MODULE_CoolProp_EXTRA_DEPS ${SWIG_DEPENDENCIES})
-  swig_add_module(CoolProp octave ${I_FILE} ${APP_SOURCES})
+  swig_add_library(
+    CoolProp
+    LANGUAGE octave 
+    SOURCES ${I_FILE} ${APP_SOURCES}
+  )
 
   if(${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
     # We need to see which library to link with on OSX - clang++ or stdc++
@@ -1849,6 +1895,7 @@ if(COOLPROP_JAVASCRIPT_MODULE)
   endif()
 
   add_definitions(-sDISABLE_EXCEPTION_CATCHING=0)
+  add_definitions(-DCOOLPROP_NO_INCBIN)
   # # If you want a monolithic file with no async memory loading, define EMSCRIPTEN_NO_MEMORY_INIT_FILE
   # if(EMSCRIPTEN_NO_MEMORY_INIT_FILE)
   #   set(EMSCRIPTEN_INIT_FLAG "--memory-init-file 0")
@@ -1857,7 +1904,7 @@ if(COOLPROP_JAVASCRIPT_MODULE)
   # endif()
 
   set(CMAKE_EXE_LINKER_FLAGS
-      "--bind ${EMSCRIPTEN_INIT_FLAG} -s ASSERTIONS=1 -s DISABLE_EXCEPTION_CATCHING=0"
+      "-lembind ${EMSCRIPTEN_INIT_FLAG} -s ASSERTIONS=1 -s DISABLE_EXCEPTION_CATCHING=0 -sALLOW_MEMORY_GROWTH=1 -s EXPORT_ES6=1 -s MODULARIZE=1"
   )
   set(CMAKE_BUILD_TYPE Release)
 
@@ -2033,16 +2080,22 @@ if(COOLPROP_CATCH_MODULE)
 
   # CATCH TEST, compile everything with catch and set test entry point
   add_executable(CatchTestRunner ${APP_SOURCES})
+  add_dependencies(CatchTestRunner generate_headers)
 
   target_link_libraries(CatchTestRunner PRIVATE Catch2::Catch2WithMain)
   target_compile_definitions(CatchTestRunner PRIVATE ENABLE_CATCH)
   if(UNIX)
-    target_link_libraries(CatchTestRunner ${CMAKE_DL_LIBS})
+    target_link_libraries(CatchTestRunner PRIVATE ${CMAKE_DL_LIBS})
   endif()
+  target_include_directories(CatchTestRunner PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/externals/multicomplex/multicomplex/include")
 
   include(CTest)
   include(${CMAKE_CURRENT_SOURCE_DIR}/externals/Catch2/extras/Catch.cmake)
-  catch_discover_tests(CatchTestRunner)
+  
+  if (NOT CMAKE_GENERATOR STREQUAL Xcode)
+    # Test discovery doesn't work in Xcode, due to a signing bug in Xcode which causes disovery to fail: https://github.com/catchorg/Catch2/issues/2411
+    catch_discover_tests(CatchTestRunner DISCOVERY_MODE PRE_TEST)
+  endif()
 
   if(COOLPROP_IWYU)
     find_program(iwyu_path NAMES include-what-you-use iwyu)
@@ -2051,6 +2104,10 @@ if(COOLPROP_CATCH_MODULE)
     endif()
     set_property(TARGET CatchTestRunner PROPERTY CXX_INCLUDE_WHAT_YOU_USE
                                                  ${iwyu_path})
+  endif()
+  
+  if(COOLPROP_LAZY_LOAD_SUPERANCILLARIES)
+    target_compile_definitions(CatchTestRunner PRIVATE LAZY_LOAD_SUPERANCILLARIES)
   endif()
 endif()
 

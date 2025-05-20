@@ -16,10 +16,10 @@ on:
 jobs:
   build:
     #name: py${{ inputs.python-version }}-${{ inputs.os }}-${{ inputs.arch }}
-    runs-on: ${{ inputs.os }}-latest
+    runs-on: ${{ inputs.os }}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v4.2.2
       with:
         submodules: recursive
 
@@ -49,18 +49,20 @@ jobs:
         platforms: all
         
     - name: Build and test wheels
-      uses: pypa/cibuildwheel@v2.21.3
+      uses: pypa/cibuildwheel@v2.23.2
       env:
-        MACOSX_DEPLOYMENT_TARGET: 10.9
-        CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=10.9 SDKROOT=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
+        MACOSX_DEPLOYMENT_TARGET: 11.0
+        CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0 SDKROOT=/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk
         CIBW_BEFORE_BUILD: >
           pip install setuptools wheel Cython requests jinja2 pyyaml
+        CIBW_BEFORE_BUILD_LINUX: >
+          pip install setuptools wheel Cython requests jinja2 pyyaml && git config --global --add safe.directory "*"
         CIBW_ENVIRONMENT_LINUX: COOLPROP_CMAKE=default,NATIVE
         CIBW_BUILD: cp${{ inputs.python-version }}-*
         CIBW_ARCHS_MACOS: ${{ inputs.arch }} # x86_64 arm64 # universal2 is redundant
         CIBW_ARCHS_WINDOWS: ${{ inputs.arch }} # AMD64 x86 # ARM64 creates problems with msgpack-c
         CIBW_ARCHS_LINUX: ${{ inputs.arch }} # i686 x86_64 aarch64 ppc64le s390x
-        CIBW_TEST_COMMAND: python -c "import CoolProp"
+        CIBW_TEST_COMMAND: python -c "import CoolProp; assert '?' not in CoolProp.__gitrevision__"
         CIBW_MANYLINUX_X86_64_IMAGE: manylinux2014
         CIBW_MANYLINUX_I686_IMAGE: manylinux2014
         CIBW_MANYLINUX_AARCH64_IMAGE: manylinux2014

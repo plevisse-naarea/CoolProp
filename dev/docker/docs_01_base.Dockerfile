@@ -9,6 +9,9 @@
 # to build the docker image. However, you can also use an access 
 # token to manually build the new image and push it to github.
 # 
+# To get the token:
+# github settings for user -> Developer settings -> Personal access tokens -> Tokens (classic) -> New personal access token (classic) -> tick write:packages -> store in the file your_token
+# 
 # $ cat your_token | docker login ghcr.io -u USERNAME --password-stdin
 # $ docker build --file docs_01_base.Dockerfile --tag ghcr.io/coolprop/coolprop_docs_01_base:dev .
 # $ docker push ghcr.io/coolprop/coolprop_docs_01_base:dev
@@ -23,12 +26,16 @@ RUN apt-get -y -m update && \
         r-base-dev \
         default-jre default-jdk \
         texlive-extra-utils \
-        imagemagick rsync && \
+        rsync && \
     apt-get autoclean
 	
 # Allow ImageMagick to invoke Ghostscript
-RUN sed -i '/disable ghostscript format types/,+6d' /etc/ImageMagick-6/policy.xml
+# RUN sed -i '/disable ghostscript format types/,+6d' /etc/ImageMagick-6/policy.xml
 
 ADD conda_environment.yml /environment.yml
 RUN conda update -n base -c defaults conda && conda env create -f /environment.yml && conda clean --all --yes
 RUN mkdir -p /opt
+
+# Patch the cloud_sptheme package to fix import paths for jinja2
+ADD patch_cloud_sptheme.py /
+RUN /opt/conda/envs/docs/bin/python /patch_cloud_sptheme.py && rm /patch_cloud_sptheme.py

@@ -17,6 +17,13 @@
 # |version| and |release|, also used in various other places throughout the
 # built documents.
 #
+
+import subprocess
+import sys
+from pathlib import Path 
+import urllib.request
+import zipfile
+
 import CoolProp
 ver = CoolProp.__version__
 # The short X.Y version.
@@ -37,18 +44,17 @@ print("Public release  : %s" % "True" if isRelease else "False")
 print("")
 
 if isRelease:
-    extlinks = {'sfdownloads': ('http://sourceforge.net/projects/coolprop/files/CoolProp/' + release + '/%s', ''),
-                'sfnightly': ('http://sourceforge.net/projects/coolprop/files/CoolProp/nightly/%s', ''),
+    extlinks = {'sfdownloads': (f'http://sourceforge.net/projects/coolprop/files/CoolProp/{release}/%s', f'{release} %s'),
+                'sfnightly': ('http://sourceforge.net/projects/coolprop/files/CoolProp/nightly/%s', 'nightly %s'),
                 # 'bbbinaries' : ('http://www.coolprop.dreamhosters.com:8010/binaries/%s',''),
                 # 'bbsphinx'   : ('http://www.coolprop.dreamhosters.com:8010/sphinx/%s','')
                 }
 else:
-    extlinks = {'sfdownloads': ('http://sourceforge.net/projects/coolprop/files/CoolProp/' + release + '/%s', ''),
-                'sfnightly': ('http://sourceforge.net/projects/coolprop/files/CoolProp/nightly/%s', ''),
+    extlinks = {'sfdownloads': (f'http://sourceforge.net/projects/coolprop/files/CoolProp/{release}/%s', f'{release} %s'),
+                'sfnightly': ('http://sourceforge.net/projects/coolprop/files/CoolProp/nightly/%s', 'nightly %s'),
                 # 'bbbinaries' : ('http://www.coolprop.dreamhosters.com:8010/binaries/%s',''),
                 # 'bbsphinx'   : ('http://www.coolprop.dreamhosters.com:8010/sphinx/%s','')
                 }
-
 import sys, os, datetime
 
 # ~ # If your extensions are in another directory, add it here. If the directory
@@ -71,6 +77,14 @@ else:
     doxylink = {
         'cpapi': ('_static/doxygen/CoolPropDoxyLink.tag', 'http://www.coolprop.org/dev/_static/doxygen/html')
     }
+
+# Execute all the notebooks
+for dirpath, dirnames, filenames in Path(__file__).parent.walk():
+    for file in filenames:
+        if file.endswith('.ipynb') and '.ipynb_checkpoints' not in str(dirpath):
+            cmd = f'jupyter nbconvert --allow-errors --to notebook --output "{file}" --execute "{file}"'
+            subprocess.check_output(cmd, shell=True, cwd=dirpath)
+
 
 # -- General configuration -----------------------------------------------------
 
@@ -99,6 +113,7 @@ extensions = ['IPython.sphinxext.ipython_console_highlighting',
               # 'inheritance_diagram',
               # 'numpydoc',
               # 'breathe'
+              "nbsphinx",
               ]
 
 # set path to issue tracker:
@@ -110,13 +125,19 @@ index_doc = "index"
 
 numpydoc_show_class_members = False
 
-mathjax_path = 'http://cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML'
+
+zfile = Path("MJ.zip")
+if not zfile.exists():
+    urllib.request.urlretrieve("https://github.com/mathjax/MathJax/archive/master.zip", zfile)
+with zipfile.ZipFile(zfile) as z:
+    z.extractall(path=Path(__file__).parent / '_static')
+mathjax_path = "MathJax-master/es5/tex-mml-chtml.js"
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
 
 # The suffix of source filenames.
-source_suffix = '.rst'
+source_suffix = {'.rst': 'restructuredtext'}
 
 # The encoding of source files.
 source_encoding = 'utf-8'

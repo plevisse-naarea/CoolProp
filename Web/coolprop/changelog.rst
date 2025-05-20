@@ -1,6 +1,79 @@
 Changelog for CoolProp
 ======================
 
+6.8.0
+-----
+
+Highlights:
+
+* Implement the `COOLPROP_REFPROP_ROOT` environment variable to make REFPROP integration easier
+* Allow the configuration variables to be set via environment variables
+
+Issues closed:
+
+* `#1829 <https://github.com/CoolProp/CoolProp/issues/1829>`_ : CoolProp can't load REFPROP v10 mixtures on Debian 9
+* `#1870 <https://github.com/CoolProp/CoolProp/issues/1870>`_ : n-pentane inconsistency properties
+* `#2400 <https://github.com/CoolProp/CoolProp/issues/2400>`_ : CoolProp not able to compute subcooled liquid MM  properties
+* `#2445 <https://github.com/CoolProp/CoolProp/issues/2445>`_ : Incorrect Enthalpy Value Using CoolProp-REFPROP Wrapper
+* `#2447 <https://github.com/CoolProp/CoolProp/issues/2447>`_ : Incorrect Vapor Pressure Output for INCOMP::S800 (Syltherm 800)
+* `#2472 <https://github.com/CoolProp/CoolProp/issues/2472>`_ : Workflow Python cibuildwheel failing on upload to TestPyPi
+* `#2477 <https://github.com/CoolProp/CoolProp/issues/2477>`_ : How do I programme an isentropic compression to 140°C condensation temperature with Coolprop? (got a ValueError)
+* `#2485 <https://github.com/CoolProp/CoolProp/issues/2485>`_ : 11 fluids in Brines and Solutions have exclusive range check on fraction_max where an inclusive check would be an improvement.
+* `#2488 <https://github.com/CoolProp/CoolProp/issues/2488>`_ : Incompressible fitting code is no longer working
+* `#2497 <https://github.com/CoolProp/CoolProp/issues/2497>`_ : Unicode error in State class with coolprop 6.7.0
+* `#2501 <https://github.com/CoolProp/CoolProp/issues/2501>`_ : Add options for REFPROP PATH to be set by environment variables
+* `#2517 <https://github.com/CoolProp/CoolProp/issues/2517>`_ : Document COOLPROP_REFPROP_ROOT
+* `#2518 <https://github.com/CoolProp/CoolProp/issues/2518>`_ : Fix gitrevision when using pipx run build
+* `#2519 <https://github.com/CoolProp/CoolProp/issues/2519>`_ : Allow all config variables to be overwritten by environment variables at first load
+* `#2520 <https://github.com/CoolProp/CoolProp/issues/2520>`_ : Fix Octave building
+* `#2531 <https://github.com/CoolProp/CoolProp/issues/2531>`_ : Test that __gitrevision__ is being properly populated
+
+Pull requests merged:
+
+* `#2478 <https://github.com/CoolProp/CoolProp/pull/2478>`_ : Bump fmtlib to 11.1.3
+* `#2482 <https://github.com/CoolProp/CoolProp/pull/2482>`_ : Fix a bunch of bugs with D,U inputs in REFPROP backend
+* `#2496 <https://github.com/CoolProp/CoolProp/pull/2496>`_ : Add set_cubic_alpha_C function to python wrapper
+* `#2532 <https://github.com/CoolProp/CoolProp/pull/2532>`_ : Overwrite config with env
+
+
+6.7.0
+-----
+
+Highlights:
+
+* Added wheels for Python 3.13
+* Added EOS for R-1336mzz(E)
+
+Issues closed:
+
+* `#2307 <https://github.com/CoolProp/CoolProp/issues/2307>`_ : Feature Request: Implementation of the novel Refrigerant R1336mzz(e) into HEOS Backend
+* `#2325 <https://github.com/CoolProp/CoolProp/issues/2325>`_ : HEOS::R1336MZZE does not work properly
+* `#2430 <https://github.com/CoolProp/CoolProp/issues/2430>`_ : Support for python 3.13
+* `#2462 <https://github.com/CoolProp/CoolProp/issues/2462>`_ : Python3.13 getting same error as #1876 Python 3.8 : Error in import #1876
+
+Pull requests merged:
+
+* `#2309 <https://github.com/CoolProp/CoolProp/pull/2309>`_ : Addition of EoS JSON of R1336mzz(E) from Akasaka-IJT-2023
+* `#2329 <https://github.com/CoolProp/CoolProp/pull/2329>`_ : Fix the triple points densities for R-1336mzz(E)
+* `#2341 <https://github.com/CoolProp/CoolProp/pull/2341>`_ : Update build process for LibreOffice wrapper
+* `#2342 <https://github.com/CoolProp/CoolProp/pull/2342>`_ : Include stdbool for C interface
+* `#2347 <https://github.com/CoolProp/CoolProp/pull/2347>`_ : Update CMakeLists.txt
+* `#2351 <https://github.com/CoolProp/CoolProp/pull/2351>`_ : Fix bug introduced by 443a2fd
+* `#2362 <https://github.com/CoolProp/CoolProp/pull/2362>`_ : update Excel-wrapper for Mac docs
+* `#2396 <https://github.com/CoolProp/CoolProp/pull/2396>`_ : Add link to `coolprop-mat` repo
+* `#2402 <https://github.com/CoolProp/CoolProp/pull/2402>`_ : Use temperature dependent hard sphere diameter for ion term in ePC-SAFT
+* `#2404 <https://github.com/CoolProp/CoolProp/pull/2404>`_ : Improve Robustness of IF97 Reverse (P,H) and (P,S) Evaluations Along Saturation Curve
+* `#2415 <https://github.com/CoolProp/CoolProp/pull/2415>`_ : Update index.rst
+* `#2416 <https://github.com/CoolProp/CoolProp/pull/2416>`_ : Bypass Mathcad builder on pushes and PRs
+* `#2418 <https://github.com/CoolProp/CoolProp/pull/2418>`_ : Update the Release Workflow for upload/download-artifact@v4 [skip ci]
+* `#2419 <https://github.com/CoolProp/CoolProp/pull/2419>`_ : Fix libreoffice_builder
+* `#2436 <https://github.com/CoolProp/CoolProp/pull/2436>`_ : Python 3.13 and replace distutils with setuptools PEP 632 – Deprecate distutils
+* `#2439 <https://github.com/CoolProp/CoolProp/pull/2439>`_ : Fix np.NaN for numpy >=2
+* `#2446 <https://github.com/CoolProp/CoolProp/pull/2446>`_ : Fix Plots of log-p-h diagrams
+* `#2450 <https://github.com/CoolProp/CoolProp/pull/2450>`_ : Update msgpack-c and selectively add boost
+* `#2463 <https://github.com/CoolProp/CoolProp/pull/2463>`_ : Support plotting in C++
+* `#2471 <https://github.com/CoolProp/CoolProp/pull/2471>`_ : Get Mathcad Workflow Running Again
+
 6.6.0
 -----
 

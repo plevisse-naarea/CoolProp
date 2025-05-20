@@ -66,6 +66,7 @@ cdef extern from "AbstractState.h" namespace "CoolProp":
         string backend_name() except +ValueError
         vector[string] fluid_names() except +ValueError
         string fluid_param_string(const string &) except +ValueError
+        void set_cubic_alpha_C(const size_t, const string&, const double, const double, const double) except +ValueError
         void set_fluid_parameter_double(const size_t, const string&, const double) except +ValueError
         double get_fluid_parameter_double(const size_t, const string&) except +ValueError
 
@@ -102,6 +103,8 @@ cdef extern from "AbstractState.h" namespace "CoolProp":
         ## Property updater
         ## Uses the indices in CoolProp for the input parameters
         void update(constants_header.input_pairs iInput1, double Value1, double Value2) except +ValueError
+        ## QT inputs for pure fluids with the superancillary functions
+        void update_QT_pure_superanc(double Q, double T) except +ValueError
         ## Uses the indices in CoolProp for the input parameters
         void update_with_guesses(constants_header.input_pairs iInput1, double Value1, double Value2, GuessesStructure) except +ValueError
 

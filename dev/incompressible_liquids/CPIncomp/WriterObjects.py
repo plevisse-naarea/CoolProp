@@ -581,7 +581,7 @@ class SolutionDataWriter(object):
 
         pos = np.isfinite(B_a)
         pos2 = (B_a > eps)
-        result = np.ones_like(A_a) * np.NAN
+        result = np.ones_like(A_a) * np.nan
 
         result[pos & pos2] = (A_a[pos & pos2] - B_a[pos & pos2]) / B_a[pos & pos2]
 
@@ -1381,13 +1381,24 @@ class SolutionDataWriter(object):
         return self.d(name, reportFile)
 
     def getCitation(self, keys):
-        return u":cite:`{0}`".format(keys)
+        try:
+            if ',' in keys:
+                for k in keys.split(','):
+                    self.bibtexer.getEntry(key=k.strip(), fmt='plaintext')
+                return f":cite:`{keys}`"
+            else:
+                self.bibtexer.getEntry(key=keys, fmt='plaintext').strip()
+                return f":cite:`{keys}`"
+        except Exception as e:
+            warn(f"Your string \"{keys}\" was not a valid Bibtex key, I will use it directly")
+            return keys
+    
 
     def checkForNumber(self, number):
         try:
             n = float(number)
         except:
-            n = np.NAN
+            n = np.nan
             pass
         return n
 
@@ -1566,11 +1577,11 @@ class SolutionDataWriter(object):
                         try:
                             errcolumn[k][i] = float(errcolumn[k][i])
                         except:
-                            errcolumn[k][i] = np.NAN
+                            errcolumn[k][i] = np.nan
                         # try:
                         #    typcolumn[k][i] = float(typcolumn[k][i])
                         # except:
-                        #    typcolumn[k][i] = np.NAN
+                        #    typcolumn[k][i] = np.nan
 
             errcolumns.append(errcolumn)
             typcolumns.append(typcolumn)

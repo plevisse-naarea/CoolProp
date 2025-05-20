@@ -213,3 +213,7 @@ using namespace CoolProp;
         {       
                 return fluid_ptr->fundamental_derivative_of_gas_dynamics();
         };
+        double CP_Proosis::drho_dh()
+        {       
+                return fluid_ptr->first_partial_deriv(iDmass,iHmass,iSmass);
+        };

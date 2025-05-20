@@ -23,10 +23,7 @@ the CoolProp library.
   should not be mentioned in the changelog. We have created a script that
   check the issues for you: 
   
-    - Move into the ``dev/scripts`` folder and run
-      ``python milestone2rst.py check vX.X.X``. This command finds the date
-      of the latest release and looks at all issues that have been closed
-      since then. It reports problems such as missing labels.
+    - Move into the ``dev/scripts`` folder and run ``python milestone2rst.py check vX.X.X``. This command finds the date of the latest release and looks at all issues that have been closed since then. It reports problems such as missing labels.
     - Take the time to fix all problems and label issues and PRs.
 
 * **Version**: Edit CMakeLists.txt and remove all qualifiers (alpha, dev,
@@ -35,14 +32,8 @@ the CoolProp library.
 * **Changelog**: Update the changelog and generate a list of closed GitHub
   issues: 
   
-    - Move into the ``dev/scripts`` folder and do ``python milestone2rst.py
-      changelog vX.X.X`` where ``vX.X.X`` is the version number of the
-      milestone on GitHub.
-    - Review the generated text from ``snippet_issues.rst.txt`` and 
-	  ``snippet_pulls.rst.txt`` and update the changelog file in
-      ``Web/coolprop/changelog.rst``. You might also use the same text for
-      the annotated tag / release on GitHub.
-	  
+    - Move into the ``dev/scripts`` folder and do ``python milestone2rst.py changelog vX.X.X`` where ``vX.X.X`` is the version number of the milestone on GitHub.
+    - Review the generated text from ``snippet_issues.rst.txt`` and ``snippet_pulls.rst.txt`` and update the changelog file in ``Web/coolprop/changelog.rst``. You might also use the same text for the annotated tag / release on GitHub.
 * **Delete cache**: Delete the cached property plots and consistency plots stored
   at https://github.com/CoolProp/CoolProp/actions/caches. This forces their 
   recreation when building the documentation. Recalculating all the consistency
@@ -60,10 +51,11 @@ the CoolProp library.
   binaries to SourceForge. 
 * **Clean up**: If everything went well, you can proceed: 
     - Create a new release on GitHub using the vX.X.X tag. 
-	- Add a note with the download link: https://sourceforge.net/projects/coolprop/files/CoolProp/X.X.X/
+	  - Add a note with the download link: https://sourceforge.net/projects/coolprop/files/CoolProp/X.X.X/
     - Change the default download file on SourceForge to point to the new
       zipped sources.
     - Bump the version number in the CMake file and commit.
     - Announce the new features if you like.
+    - Remove artifacts from TestPYPI with ``pypi-cleanup -t https://test.pypi.org -p coolprop -r '.*post\d.*' --query-only`` to determine what will be deleted and then with your username to do it
 
 That's all folks.

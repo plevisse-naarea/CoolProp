@@ -461,7 +461,9 @@ bool IncompressibleFluid::checkP(double T, double p, double x) {
 bool IncompressibleFluid::checkX(double x) {
     if (xmin < 0.0 || xmin > 1.0) throw ValueError("Please specify the minimum concentration between 0 and 1.");
     if (xmax < 0.0 || xmax > 1.0) throw ValueError("Please specify the maximum concentration between 0 and 1.");
-    if ((xmin > x) || (x > xmax)) throw ValueError(format("Your composition %f is not between %f and %f.", x, xmin, xmax));
+    if ((x < xmin * (1 - INCOMP_EPSILON)) || (x > xmax * (1 + INCOMP_EPSILON))) {
+        throw ValueError(format("Your composition %g is not between %g and %g.", x, xmin, xmax));
+    }
     return true;
 }
 
@@ -653,7 +655,7 @@ TEST_CASE("Internal consistency checks and example use cases for the incompressi
 
     SECTION("Test case for Methanol from SecCool") {
 
-        CoolProp::IncompressibleFluid CH3OH = CoolProp::get_incompressible_fluid("CH3OH");
+        CoolProp::IncompressibleFluid CH3OH = CoolProp::get_incompressible_fluid("MMA2");
 
         // Prepare the results and compare them to the calculated values
         double acc = 0.0001;
@@ -692,9 +694,9 @@ TEST_CASE("Internal consistency checks and example use cases for the incompressi
         CHECK_THROWS(CH3OH.h(T, p, x));
         CHECK_THROWS(CH3OH.u(T, p, x));
 
-        // Compare v
-        expected = 0.0023970245009602097;
-        actual = CH3OH.visc(T, p, x) / 1e3;
+        // Compare viscosity
+        expected = 0.0023970245009602097; // Pa-s   // Melinder 3.48 mPas @ 24.87 wt%, 0C
+        actual = CH3OH.visc(T, p, x);
         {
             CAPTURE(T);
             CAPTURE(p);
