@@ -623,8 +623,7 @@ class SinglePhaseGriddedTableData
         xmax = _HUGE;
         ymin = _HUGE;
         ymax = _HUGE;
-        x_crit = _HUGE;
-        y_crit = _HUGE;
+
     }
 
 /* Use X macros to auto-generate the variables; each will look something like: std::vector< std::vector<double> > T; */
@@ -845,9 +844,7 @@ class LogPHTable : public SinglePhaseGriddedTableData
         xmax = std::max(xmax1, xmax2);
 
         ymax = AS->pmax();
-        AS->update(PT_INPUTS, AS->p_critical(), AS->T_critical());
-        x_crit=AS->hmolar();
-        y_crit = AS->p();
+
     }
     void deserialize(msgpack::object& deserialized) {
         LogPHTable temp;
@@ -893,8 +890,7 @@ class LogPTTable : public SinglePhaseGriddedTableData
 
         xmax = AS->Tmax() * 1.499;
         ymax = AS->pmax();
-        x_crit= AS->T_critical();
-        y_crit= AS->p_critical();
+
     }
     void deserialize(msgpack::object& deserialized) {
         LogPTTable temp;

@@ -222,9 +222,7 @@ void CoolProp::PureFluidSaturationTableData::build(shared_ptr<CoolProp::Abstract
 }
 
 void CoolProp::SinglePhaseGriddedTableData::build(shared_ptr<CoolProp::AbstractState>& AS) {
-    CoolPropDbl x, y, x_crit_minus10pct, x_crit_plus10pct, y_crit_minus10pct, y_crit_plus10pct;
-    std::size_t Nx_int_1, Nx_int_2, Ny_int_1, Ny_int_2;
-
+    CoolPropDbl x, y;
     const bool debug = get_debug_level() > 5 || false;
 
     resize(Nx, Ny);
@@ -237,72 +235,25 @@ void CoolProp::SinglePhaseGriddedTableData::build(shared_ptr<CoolProp::AbstractS
     // ------------------------
     // Actually build the table
     // ------------------------
-    // Create the intermediate values that will be used to refine around the critical point
-    Nx_int_1 = floor(3*Nx/8);
-    Nx_int_2 = ceil(3*Nx/8+Nx/4);
-    Ny_int_1 = floor(3*Ny/8);
-    Ny_int_2 = ceil(3*Ny/8+Ny/4);   
 
-    x_crit_minus10pct = x_crit-0.1*(xmax-xmin);
-    x_crit_plus10pct  = x_crit+0.1*(xmax-xmin);
-    y_crit_minus10pct = y_crit-0.1*(ymax-ymin);
-    y_crit_plus10pct  = y_crit+0.1*(ymax-ymin);
     for (std::size_t i = 0; i < Nx; ++i) {
         // Calculate the x value
         if (logx) {
-            if (i<Nx_int_1) {
-                // Log spaced
-                x = exp(log(xmin) + (log(x_crit_minus10pct) - log(xmin)) / (Nx_int_1 - 1) * i);}
-            else if (i<Nx_int_2)
-                {
-                x = exp(log(x_crit_minus10pct) + (log(x_crit_plus10pct) - log(x_crit_minus10pct)) / ((Nx_int_2- Nx_int_1) - 1) * (i-Nx_int_1));
-                }
-            else 
-                {x = exp(log(x_crit_plus10pct) + (log(xmax) - log(x_crit_plus10pct)) / (Nx-Nx_int_2 - 1) * (i-Nx_int_2));}
-            
+            // Log spaced
+            x = exp(log(xmin) + (log(xmax) - log(xmin)) / (Nx - 1) * i);
         } else {
             // Linearly spaced
-
-            if (i<Nx_int_1) {
-                
-                x = xmin + (x_crit_minus10pct - xmin) / (Nx_int_1 - 1) * i;
-                }
-            else if (i<Nx_int_2)
-                {
-                x = x_crit_minus10pct + (x_crit_plus10pct - x_crit_minus10pct) / (Nx_int_2-Nx_int_1 - 1) * (i-Nx_int_1);
-                }
-            else 
-                {x = x_crit_plus10pct + (xmax - x_crit_plus10pct) / (Nx-Nx_int_2 - 1) * (i-Nx_int_2);
-                    }
+            x = xmin + (xmax - xmin) / (Nx - 1) * i;    
         }
         xvec[i] = x;
         for (std::size_t j = 0; j < Ny; ++j) {
         // Calculate the y value
-        if (logy) {
-            if (j<Ny_int_1) {
+            if (logy) {
                 // Log spaced
-                y = exp(log(ymin) + (log(y_crit_minus10pct) - log(ymin)) / (Ny_int_1 - 1) * j);}
-            else if (j<Ny_int_2)
-                {
-                y = exp(log(y_crit_minus10pct) + (log(y_crit_plus10pct) - log(y_crit_minus10pct)) / ((Ny_int_2- Ny_int_1) - 1) * (j-Ny_int_1));
-                }
-            else 
-                {y = exp(log(y_crit_plus10pct) + (log(ymax) - log(y_crit_plus10pct)) / (Ny-Ny_int_2 - 1) * (j-Ny_int_2));}
-            
-        } else {
-            // Linearly spaced
-
-            if (j<Ny_int_1) {
-                
-                y = ymin + (y_crit_minus10pct - ymin) / (Ny_int_1 - 1) * j;
-                }
-            else if (j<Ny_int_2)
-                {
-                y = y_crit_minus10pct + (y_crit_plus10pct - y_crit_minus10pct) / (Ny_int_2-Ny_int_1 - 1) * (j-Ny_int_1);
-                }
-            else 
-                {y = y_crit_plus10pct + (ymax - y_crit_plus10pct) / (Ny-Ny_int_2 - 1) * (j-Ny_int_2);
-                    }
+                y = exp(log(ymin) + (log(ymax / ymin)) / (Ny - 1) * j);
+            } else {
+                // Linearly spaced
+                y = ymin + (ymax - ymin) / (Ny - 1) * j;
             }
             yvec[j] = y;
 
