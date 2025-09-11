@@ -203,7 +203,7 @@ using namespace CoolProp;
         };
         double CP_Proosis::cvmolar()
         {       
-                return fluid_ptr->cpmolar();
+                return fluid_ptr->cvmolar();
         };
         double CP_Proosis::compressibility_factor()
         {       
@@ -216,4 +216,12 @@ using namespace CoolProp;
         double CP_Proosis::drho_dh()
         {       
                 return fluid_ptr->first_partial_deriv(iDmass,iHmass,iSmass);
+        };
+        double CP_Proosis::dP_dv_T()
+        {       double derivative;
+                double rho;
+                derivative = fluid_ptr->first_partial_deriv(iP,iDmass,iT);
+                rho =fluid_ptr->rhomass() ;
+
+                return -derivative*(rho*rho);
         };
