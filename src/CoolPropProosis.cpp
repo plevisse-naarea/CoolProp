@@ -133,95 +133,179 @@ using namespace CoolProp;
                 return _HUGE;
                };
 
-        double  CP_Proosis::T()
-        {       return fluid_ptr->T();
+        double  CP_Proosis::T(){       
+                try {
+                return fluid_ptr->T();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
 
         double  CP_Proosis::h()
-        {           return fluid_ptr->hmass();
+        {       try {
+                    return fluid_ptr->hmass();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double  CP_Proosis::P()
-        {       
-                return fluid_ptr->p();
+        {       try {
+                return fluid_ptr->p();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double  CP_Proosis::s()
-        {       
-                return fluid_ptr->smass();
+        {       try {
+                
+                return fluid_ptr->smass();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
 
         double  CP_Proosis::rho()
-        {       
-                return fluid_ptr->rhomass();
+        {       try {
+                
+                return fluid_ptr->rhomass();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
 
         double  CP_Proosis::Q()
-        {       
-                return fluid_ptr->Q();
+        {       try {
+                
+                return fluid_ptr->Q();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double  CP_Proosis::viscosity()
-        {       
-                return fluid_ptr->viscosity();
+        {       try {
+                return fluid_ptr->viscosity();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                std::cerr <<"Double Max"<<std::endl;
+                                return DBL_MAX;}
         };
         double  CP_Proosis::Prandtl()
-        {       
-                return fluid_ptr->Prandtl();
+        {       try {
+                
+                return fluid_ptr->Prandtl();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double  CP_Proosis::lambda()
-        {       
-                return fluid_ptr->conductivity();
+        {       try {
+                
+                return fluid_ptr->conductivity();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double  CP_Proosis::speed_sound()
-        {       
-                return fluid_ptr->speed_sound();
+        {       try {
+                
+                return fluid_ptr->speed_sound();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };       
         double  CP_Proosis::T_crit()
-        {       
-                return fluid_ptr->T_critical();
+        {       try {
+                
+                return fluid_ptr->T_critical();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };       
         double  CP_Proosis::P_crit()
-        {       
-                return fluid_ptr->p_critical();
+        {       try {
+                
+                return fluid_ptr->p_critical();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };       
 
         double CP_Proosis::Tmin()
-        {       
-                return fluid_ptr->Tmin();
+        {       try {
+                
+                return fluid_ptr->Tmin();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
 
         double CP_Proosis::molar_mass()
-        {       
-                return fluid_ptr->molar_mass();
+        {       try {
+                
+                return fluid_ptr->molar_mass();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
 
         double CP_Proosis::isentropic_expansion_coefficient()
-        {       
-                return fluid_ptr->isentropic_expansion_coefficient();
+        {       try {
+                
+                return fluid_ptr->isentropic_expansion_coefficient();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double CP_Proosis::cpmolar()
-        {       
-                return fluid_ptr->cpmolar();
+        {       try {
+                
+                return fluid_ptr->cpmolar();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double CP_Proosis::cvmolar()
-        {       
-                return fluid_ptr->cvmolar();
+        {       try {
+                
+                return fluid_ptr->cvmolar();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double CP_Proosis::compressibility_factor()
-        {       
-                return fluid_ptr->compressibility_factor();
+        {       try {
+                
+                return fluid_ptr->compressibility_factor();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double CP_Proosis::fundamental_derivative_of_gas_dynamics()
-        {       
-                return fluid_ptr->fundamental_derivative_of_gas_dynamics();
+        {       try {
+                
+                return fluid_ptr->fundamental_derivative_of_gas_dynamics();}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double CP_Proosis::drho_dh()
-        {       
-                return fluid_ptr->first_partial_deriv(iDmass,iHmass,iSmass);
+        {       try {
+                
+                return fluid_ptr->first_partial_deriv(iDmass,iHmass,iSmass);}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
         double CP_Proosis::dP_dv_T()
         {       double derivative;
                 double rho;
+                try {
+                
                 derivative = fluid_ptr->first_partial_deriv(iP,iDmass,iT);
                 rho =fluid_ptr->rhomass() ;
 
-                return -derivative*(rho*rho);
+                return -derivative*(rho*rho);}
+                catch (...) {
+                                CoolProp::set_error_string("Undefined error");
+                                return DBL_MAX;}
         };
