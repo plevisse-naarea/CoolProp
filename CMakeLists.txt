@@ -183,8 +183,8 @@ set(app_name ${project_name})
 project(${project_name})
 
 # Project version
-set(COOLPROP_VERSION_MAJOR 6)
-set(COOLPROP_VERSION_MINOR 8)
+set(COOLPROP_VERSION_MAJOR 7)
+set(COOLPROP_VERSION_MINOR 1)
 set(COOLPROP_VERSION_PATCH 1)
 set(COOLPROP_VERSION_REVISION dev)
 set(COOLPROP_VERSION
@@ -362,13 +362,8 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH}
                       "${CMAKE_CURRENT_SOURCE_DIR}/dev/cmake/Modules/")
 
 message(STATUS "Looking for Python")
-find_package(Python COMPONENTS Interpreter)
-if(Python_Interpreter_FOUND)
-	set(PYTHON_EXECUTABLE ${Python_EXECUTABLE})
-endif()
-if(NOT PYTHON_EXECUTABLE)
-  message(WARNING "Could not find Python, be prepared for errors.")
-endif()
+find_package(Python REQUIRED COMPONENTS Interpreter)
+set(PYTHON_EXECUTABLE ${Python_EXECUTABLE})
 
 if(CMAKE_DL_LIBS)
   find_package(${CMAKE_DL_LIBS} REQUIRED)
@@ -2084,6 +2079,7 @@ if(COOLPROP_CATCH_MODULE)
 
   target_link_libraries(CatchTestRunner PRIVATE Catch2::Catch2WithMain)
   target_compile_definitions(CatchTestRunner PRIVATE ENABLE_CATCH)
+  target_compile_definitions(CatchTestRunner PRIVATE COOLPROP_NO_INCBIN) # Incbin is disabled for Catch2 because of a weird behavior where out-of-date zlib-compressed fluid information were being used.
   if(UNIX)
     target_link_libraries(CatchTestRunner PRIVATE ${CMAKE_DL_LIBS})
   endif()
@@ -2108,6 +2104,9 @@ if(COOLPROP_CATCH_MODULE)
   
   if(COOLPROP_LAZY_LOAD_SUPERANCILLARIES)
     target_compile_definitions(CatchTestRunner PRIVATE LAZY_LOAD_SUPERANCILLARIES)
+  else()
+    # lazy load superancillaries by default in debug mode
+    target_compile_definitions(CatchTestRunner PUBLIC $<$<CONFIG:Debug>:LAZY_LOAD_SUPERANCILLARIES>)
   endif()
 endif()
 

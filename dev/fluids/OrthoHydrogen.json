@@ -173,215 +173,54 @@
       "BibTeX_EOS": "Leachman-JPCRD-2009",
       "STATES": {
         "hs_anchor": {
-          "T": 36.542,
+          "T": 36.541796083914974,
           "T_units": "K",
-          "hmolar": 740.7427381010258,
+          "hmolar": 1637.6998779646178,
           "hmolar_units": "J/mol",
-          "p": 1871268.0898120021,
+          "p": 1871183.326695314,
           "p_units": "Pa",
-          "rhomolar": 13900.08628232983,
+          "rhomolar": 13899.052839017835,
           "rhomolar_units": "mol/m^3",
-          "smolar": 22.325281957817307,
+          "smolar": 56.69866343660209,
           "smolar_units": "J/mol/K"
         },
         "reducing": {
           "T": 33.22,
           "T_units": "K",
-          "hmolar": 604.7776788599087,
+          "hmolar": 1501.6553720185902,
           "hmolar_units": "J/mol",
-          "p": 1310650,
+          "p": 1309826.8737474547,
           "p_units": "Pa",
           "rhomolar": 15444.54031369981,
           "rhomolar_units": "mol/m^3",
-          "smolar": 19.520671968306853,
+          "smolar": 53.8927818430645,
           "smolar_units": "J/mol/K"
         },
         "sat_min_liquid": {
           "T": 14.008000000000001,
           "T_units": "K",
-          "hmolar": -108.49702287997536,
+          "hmolar": 788.4360545534771,
           "hmolar_units": "J/mol",
-          "p": 7559.882341104962,
+          "p": 7559.882341057205,
           "p_units": "Pa",
-          "rhomolar": 38199.184700736456,
+          "rhomolar": 38199.18470071937,
           "rhomolar_units": "mol/m^3",
-          "smolar": -6.173743550933154,
+          "smolar": 28.198812555190507,
           "smolar_units": "J/mol/K"
         },
         "sat_min_vapor": {
           "T": 14.008000000000001,
           "T_units": "K",
-          "hmolar": 807.9326179881006,
+          "hmolar": 1704.86571421554,
           "hmolar_units": "J/mol",
-          "p": 7559.882341104962,
+          "p": 7559.882341057205,
           "p_units": "Pa",
-          "rhomolar": 65.83999983901309,
+          "rhomolar": 65.83968194171958,
           "rhomolar_units": "mol/m^3",
-          "smolar": 59.24809358699207,
+          "smolar": 93.62069002963796,
           "smolar_units": "J/mol/K"
         }
       },
-      "T_max": 1000,
-      "T_max_units": "K",
-      "Ttriple": 14.008,
-      "Ttriple_units": "K",
-      "acentric": -0.219,
-      "acentric_units": "-",
-      "alpha0": [
-        {
-          "a1": -1.4675442336,
-          "a2": 1.8845068862,
-          "type": "IdealGasHelmholtzLead"
-        },
-        {
-          "a": 1.5,
-          "type": "IdealGasHelmholtzLogTau"
-        },
-        {
-          "Tcrit": 33.22,
-          "Tcrit_units": "K",
-          "n": [
-            2.54151,
-            -2.3661,
-            1.00365,
-            1.22447
-          ],
-          "type": "IdealGasHelmholtzPlanckEinsteinFunctionT",
-          "v": [
-            856,
-            1444,
-            2194,
-            6968
-          ]
-        }
-      ],
-      "alphar": [
-        {
-          "d": [
-            1,
-            4,
-            1,
-            1,
-            2,
-            2,
-            3,
-            1,
-            3
-          ],
-          "l": [
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            0,
-            1,
-            1
-          ],
-          "n": [
-            -6.83148,
-            0.01,
-            2.11505,
-            4.38353,
-            0.211292,
-            -1.00939,
-            0.142086,
-            -0.87696,
-            0.804927
-          ],
-          "t": [
-            0.7333,
-            1,
-            1.1372,
-            0.5136,
-            0.5638,
-            1.6248,
-            1.829,
-            2.404,
-            2.105
-          ],
-          "type": "ResidualHelmholtzPower"
-        },
-        {
-          "beta": [
-            0.4555,
-            0.4046,
-            0.0869,
-            0.4415,
-            0.5743
-          ],
-          "d": [
-            2,
-            1,
-            3,
-            1,
-            1
-          ],
-          "epsilon": [
-            0.6366,
-            0.3876,
-            0.9437,
-            0.3976,
-            0.9626
-          ],
-          "eta": [
-            1.169,
-            0.894,
-            0.04,
-            2.072,
-            1.306
-          ],
-          "gamma": [
-            1.5444,
-            0.6627,
-            0.763,
-            0.6587,
-            1.4327
-          ],
-          "n": [
-            -0.710775,
-            0.0639688,
-            0.0710858,
-            -0.087654,
-            0.647088
-          ],
-          "t": [
-            4.1,
-            7.658,
-            1.259,
-            7.589,
-            3.946
-          ],
-          "type": "ResidualHelmholtzGaussian"
-        }
-      ],
-      "critical_region_splines": {
-        "T_max": 33.22,
-        "T_min": 33.21859684084077,
-        "_note": "Coefficients for the critical cubic spline.  T = c[0]*rho^3 + c[1]*rho^2 + c[2]*rho + c[3] with rho in mol/m^3 and T in K",
-        "cL": [
-          1.4231762427055805e-11,
-          -6.794822502274015e-07,
-          0.01080431180609879,
-          -23.99858599834753
-        ],
-        "cV": [
-          -1.3076458482547849e-11,
-          5.86239854331421e-07,
-          -0.008750877129877292,
-          76.70950470337729
-        ],
-        "rhomolar_max": 15742.198240172262,
-        "rhomolar_min": 15145.91854837676
-      },
-      "gas_constant": 8.314472,
-      "gas_constant_units": "J/mol/K",
-      "molar_mass": 0.00201594,
-      "molar_mass_units": "kg/mol",
-      "p_max": 2000000000,
-      "p_max_units": "Pa",
-      "pseudo_pure": false,
       "SUPERANCILLARY": {
         "crit_anc": {
           "Tc / K": 33.21981462174088,
@@ -3558,7 +3397,174 @@
           "gas_constant / J/mol/K": 8.314472,
           "rhocrittrue / mol/m^3": 15443.39204335315
         }
-      }
+      },
+      "T_max": 1000,
+      "T_max_units": "K",
+      "Ttriple": 14.008,
+      "Ttriple_units": "K",
+      "acentric": -0.21859198995573192,
+      "acentric_units": "-",
+      "alpha0": [
+        {
+          "a1": -1.4675442336,
+          "a2": 1.8845068862,
+          "type": "IdealGasHelmholtzLead"
+        },
+        {
+          "a": 1.5,
+          "type": "IdealGasHelmholtzLogTau"
+        },
+        {
+          "Tcrit": 33.22,
+          "Tcrit_units": "K",
+          "n": [
+            2.54151,
+            -2.3661,
+            1.00365,
+            1.22447
+          ],
+          "type": "IdealGasHelmholtzPlanckEinsteinFunctionT",
+          "v": [
+            856,
+            1444,
+            2194,
+            6968
+          ]
+        },
+        {
+          "a1": -4.134063606938863,
+          "a2": 3.2473248589350554,
+          "reference": "NBP",
+          "type": "IdealGasHelmholtzEnthalpyEntropyOffset"
+        }
+      ],
+      "alphar": [
+        {
+          "d": [
+            1,
+            4,
+            1,
+            1,
+            2,
+            2,
+            3,
+            1,
+            3
+          ],
+          "l": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1
+          ],
+          "n": [
+            -6.83148,
+            0.01,
+            2.11505,
+            4.38353,
+            0.211292,
+            -1.00939,
+            0.142086,
+            -0.87696,
+            0.804927
+          ],
+          "t": [
+            0.7333,
+            1,
+            1.1372,
+            0.5136,
+            0.5638,
+            1.6248,
+            1.829,
+            2.404,
+            2.105
+          ],
+          "type": "ResidualHelmholtzPower"
+        },
+        {
+          "beta": [
+            0.4555,
+            0.4046,
+            0.0869,
+            0.4415,
+            0.5743
+          ],
+          "d": [
+            2,
+            1,
+            3,
+            1,
+            1
+          ],
+          "epsilon": [
+            0.6366,
+            0.3876,
+            0.9437,
+            0.3976,
+            0.9626
+          ],
+          "eta": [
+            1.169,
+            0.894,
+            0.04,
+            2.072,
+            1.306
+          ],
+          "gamma": [
+            1.5444,
+            0.6627,
+            0.763,
+            0.6587,
+            1.4327
+          ],
+          "n": [
+            -0.710775,
+            0.0639688,
+            0.0710858,
+            -0.087654,
+            0.647088
+          ],
+          "t": [
+            4.1,
+            7.658,
+            1.259,
+            7.589,
+            3.946
+          ],
+          "type": "ResidualHelmholtzGaussian"
+        }
+      ],
+      "critical_region_splines": {
+        "T_max": 33.22,
+        "T_min": 33.21859684084077,
+        "_note": "Coefficients for the critical cubic spline.  T = c[0]*rho^3 + c[1]*rho^2 + c[2]*rho + c[3] with rho in mol/m^3 and T in K",
+        "cL": [
+          1.4231762427055805e-11,
+          -6.794822502274015e-07,
+          0.01080431180609879,
+          -23.99858599834753
+        ],
+        "cV": [
+          -1.3076458482547849e-11,
+          5.86239854331421e-07,
+          -0.008750877129877292,
+          76.70950470337729
+        ],
+        "rhomolar_max": 15742.198240172262,
+        "rhomolar_min": 15145.91854837676
+      },
+      "gas_constant": 8.314472,
+      "gas_constant_units": "J/mol/K",
+      "molar_mass": 0.00201594,
+      "molar_mass_units": "kg/mol",
+      "p_max": 2000000000,
+      "p_max_units": "Pa",
+      "pseudo_pure": false
     }
   ],
   "INFO": {
@@ -3587,37 +3593,37 @@
     "critical": {
       "T": 33.22,
       "T_units": "K",
-      "hmolar": 604.7222945842527,
+      "hmolar": 1501.6553720185898,
       "hmolar_units": "J/mol",
-      "p": 1310650.0,
+      "p": 1309826.87374745,
       "p_units": "Pa",
       "rhomolar": 15444.540313699812,
       "rhomolar_units": "mol/m^3",
-      "smolar": 19.52022573695231,
+      "smolar": 53.89278184306449,
       "smolar_units": "J/mol/K"
     },
     "triple_liquid": {
       "T": 14.008000000000001,
       "T_units": "K",
-      "hmolar": -108.49702287997536,
+      "hmolar": 788.4360545534771,
       "hmolar_units": "J/mol",
-      "p": 7559.882341104962,
+      "p": 7559.882341057205,
       "p_units": "Pa",
-      "rhomolar": 38199.184700736456,
+      "rhomolar": 38199.18470071937,
       "rhomolar_units": "mol/m^3",
-      "smolar": -6.173743550933154,
+      "smolar": 28.198812555190507,
       "smolar_units": "J/mol/K"
     },
     "triple_vapor": {
       "T": 14.008000000000001,
       "T_units": "K",
-      "hmolar": 807.9326179881006,
+      "hmolar": 1704.86571421554,
       "hmolar_units": "J/mol",
-      "p": 7559.882341104962,
+      "p": 7559.882341057205,
       "p_units": "Pa",
-      "rhomolar": 65.83999983901309,
+      "rhomolar": 65.83968194171958,
       "rhomolar_units": "mol/m^3",
-      "smolar": 59.24809358699207,
+      "smolar": 93.62069002963796,
       "smolar_units": "J/mol/K"
     }
   }

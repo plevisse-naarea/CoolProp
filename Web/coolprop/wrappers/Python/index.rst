@@ -79,6 +79,45 @@ install, use::
 
     conda install conda-forge::coolprop
 
+Using uv (fast Python package manager)
+---------------------------------------
+
+`uv <https://docs.astral.sh/uv/>`__ is an extremely fast Python package and project manager written in Rust.
+To use CoolProp with uv::
+
+    # Install CoolProp in the current environment
+    uv pip install CoolProp
+
+    # Or create a new project with CoolProp
+    uv init my-project
+    cd my-project
+    uv add CoolProp
+
+    # Run a script with CoolProp (uv will automatically manage the environment)
+    uv run python my_script.py
+
+For development from source::
+
+    # Clone the repository
+    git clone https://github.com/CoolProp/CoolProp --recursive
+    cd CoolProp
+
+    # Create a virtual environment (recommended)
+    uv venv
+
+    # Install build dependencies
+    uv pip install --python .venv/bin/python scikit-build-core cython
+
+    # Install in editable mode with incremental build support
+    uv pip install -ve . --python .venv/bin/python --no-build-isolation
+
+**Important**: The ``--no-build-isolation`` flag is required for incremental builds to work properly.
+Without it, each build will use a temporary isolated environment with different paths, causing CMake
+to reconfigure and rebuild all files even when only one file changed.
+
+Nightly builds
+--------------
+
 If you dare, you can also try the latest nightly release from :sfnightly:`Python`
 or get it directly from the development server using::
 
@@ -89,65 +128,89 @@ Manual installation
 
 Compilation of the python wrapper requires a few :ref:`common wrapper pre-requisites <wrapper_common_prereqs>`
 
-On all platforms, if it is not already there, you need Cython to be installed::
+CoolProp uses a modern build system based on CMake via scikit-build-core. The build dependencies
+(including Cython and CMake) are automatically installed by pip.
 
-    sudo pip install Cython
-
-Then, follow the commands::
+To build and install from source::
 
     # Check out the sources for CoolProp
     git clone https://github.com/CoolProp/CoolProp --recursive
     # Move into the folder you just created
-    cd CoolProp/wrappers/Python
-    # Start the installation
-    sudo python setup.py install
+    cd CoolProp
+    # Install (pip will automatically handle the build)
+    pip install .
 
-If you would like to install CoolProp just for a given version of Python (for
-example if ``python`` links to ``python3.4`` and you also have a ``python2.7``
-executable), simply use this version of python to execute the ``setup.py``
-script::
+Development with Editable Install
+++++++++++++++++++++++++++++++++++
 
-    sudo python2.7 setup.py install
+An editable install (also known as "development mode") allows you to make changes to the C++
+source code and have them take effect after a simple rebuild, without reinstalling the package.
 
-If you have multiple versions of Visual Studio installed and need to specify the version to use and choice of 32-bit or 64-bit compilation, you can use::
+Using pip::
 
-    # 64-bit using VS2008 on Pytnon 2.7
-    sudo python setup.py install --cmake-compiler vc9 --cmake-bitness 64
+    # Install in editable mode
+    pip install -ve .
 
-or, equivalently::
+Using uv (recommended for faster builds and better dependency management)::
 
-    sudo python setup.py install cmake=vc9,64
+    # Create a virtual environment
+    uv venv
 
-Omitting the cmake options will use the default (latest) compiler on the machine.
+    # Install build dependencies first (required for --no-build-isolation)
+    uv pip install --python .venv/bin/python scikit-build-core cython
 
+    # Install in editable mode with incremental build support
+    uv pip install -ve . --python .venv/bin/python --no-build-isolation
+
+When you modify C++ source files, trigger an incremental rebuild::
+
+    # With pip (incremental builds work automatically)
+    pip install -ve .
+
+    # With uv (must use --no-build-isolation for incremental builds)
+    uv pip install -ve . --python .venv/bin/python --no-build-isolation
+
+The build system (scikit-build-core with CMake/Ninja) will automatically detect which files
+have changed and only recompile those files, making the rebuild much faster than a full rebuild.
+
+**Incremental Build Performance**:
+
+* Without ``--no-build-isolation``: Each build uses a fresh isolated environment, causing CMake
+  to reconfigure and rebuild all ~60 source files (~50 seconds)
+* With ``--no-build-isolation``: CMake reuses the existing build directory and only rebuilds
+  changed files (~4 seconds for a single file change)
+
+**Note**: If you use ``--no-build-isolation``, you must manually install the build dependencies
+(``scikit-build-core`` and ``cython``) in your virtual environment first.
 
 Local installation
 ------------------
 
-If you prefer not to be sudoer when compiling coolprop on Linux/MacOS, you can
-also install it locally using the ``--user`` switch::
+If you prefer not to install system-wide, you can install locally using the ``--user`` flag::
 
     # Check out the sources for CoolProp
     git clone https://github.com/CoolProp/CoolProp --recursive
     # Move into the folder you just created
-    cd CoolProp/wrappers/Python
-    # Start the installation
-    python setup.py install --user
+    cd CoolProp
+    # Install locally
+    pip install --user .
 
-For Pyzo users
---------------
+For specific Python versions
+-----------------------------
 
-Suppose the directory containing pyzo is on your Desktop in
-``~/Desktop/pyzo2014a/``. Then you can install CoolProp to be used within pyzo
-by following the same lines as above::
+If you have multiple Python versions installed, use the specific Python's pip::
 
-    # Check out the sources for CoolProp
-    git clone https://github.com/CoolProp/CoolProp --recursive
-    # Move into the folder you just created
-    cd CoolProp/wrappers/Python
-    # Start the installation (~/Desktop/pyzo2014a/ to be changed according to
-    # your effective installation)
-    sudo ~/Desktop/pyzo2014a/bin/python setup.py install
+    # For Python 3.11 specifically
+    python3.11 -m pip install .
+
+Building with specific compilers
+---------------------------------
+
+You can control CMake options via environment variables::
+
+    # Example: Specify a different C++ compiler
+    export CXX=/usr/bin/g++-11
+    pip install .
 
 Usage
 =====
